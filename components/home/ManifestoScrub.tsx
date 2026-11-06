@@ -1,0 +1,76 @@
+"use client";
+
+import { useRef } from "react";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useRhythm } from "../motion/RhythmContext";
+
+const LINES = [
+  "40 Cities.",
+  "40 People.",
+  "40 Stories.",
+  "40 Lessons.",
+  "What is worth your 40?",
+];
+
+function Word({
+  progress,
+  range,
+  children,
+}: {
+  progress: MotionValue<number>;
+  range: [number, number];
+  children: string;
+}) {
+  const opacity = useTransform(progress, range, [0.13, 1]);
+  return <motion.span style={{ opacity }}>{children}</motion.span>;
+}
+
+/**
+ * Full-viewport manifesto interstitial: the brand lines scrub in
+ * word-by-word on scroll. Renders in final state when reduced.
+ */
+export function ManifestoScrub() {
+  const ref = useRef<HTMLElement>(null);
+  const { reduced } = useRhythm();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end end"],
+  });
+  const totalWords = LINES.reduce((n, line) => n + line.split(" ").length, 0);
+  let cursor = 0;
+
+  return (
+    <section className="manifesto-scrub" id="manifesto" ref={ref} aria-label="THE 40 manifesto">
+      <div className="manifesto-sticky">
+        <p className="manifesto-lines">
+          {LINES.map((line, li) => {
+            const lineWords = line.split(" ");
+            const start = cursor;
+            cursor += lineWords.length;
+            return (
+              <span
+                key={line}
+                className={li === LINES.length - 1 ? "manifesto-line question" : "manifesto-line"}
+              >
+                {lineWords.map((w, wi) => {
+                  const i = start + wi;
+                  const range: [number, number] = [
+                    i / totalWords,
+                    Math.min(1, (i + 1.5) / totalWords),
+                  ];
+                  return reduced ? (
+                    <span key={wi}>{w} </span>
+                  ) : (
+                    <Word key={wi} progress={scrollYProgress} range={range}>
+                      {`${w} `}
+                    </Word>
+                  );
+                })}
+              </span>
+            );
+          })}
+        </p>
+      </div>
+    </section>
+  );
+}
