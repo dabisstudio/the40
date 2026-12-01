@@ -28,6 +28,9 @@ export async function Finale() {
           Step into the story <ArrowRight size={15} />
         </Link>
       </div>
+      <p className="finale-passport">
+        <Link href="/passport">Collecting the journey? Open your passport →</Link>
+      </p>
       {city ? (
         <div className="finale-meta">
           <p className="finale-city">

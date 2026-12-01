@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-11-19T03:47:43.613Z",
+  "source": "sample",
+  "fontsHash": "fc44273dc49a",
+  "items": [
+    {
+      "kind": "guest",
+      "template": "g1",
+      "crop": "portrait",
+      "slug": "yasmine-el-fassi",
+      "file": "public/social/portrait/g1-yasmine-el-fassi.png",
+      "bytes": 648547,
+      "svgFile": "public/social/portrait/g1-yasmine-el-fassi.svg",
+      "svgBytes": 227225,
+      "coverHash": "06d539a3fa62",
+      "portraitHash": "269e31c493c6"
+    }
+  ]
+}

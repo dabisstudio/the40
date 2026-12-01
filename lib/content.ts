@@ -56,6 +56,8 @@ function normalizeStory(raw: Partial<Story> & { slug?: string }): Story | null {
     number: raw.number ?? "000",
     title: raw.title,
     standfirst: raw.standfirst ?? "",
+    socialHook: raw.socialHook ?? undefined,
+    hookMinute: raw.hookMinute ?? undefined,
     cover: raw.cover ?? "",
     citySlug: raw.citySlug ?? "",
     personSlug: raw.personSlug ?? "",

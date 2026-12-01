@@ -52,6 +52,7 @@ export const cities: City[] = [
     status: "coming-soon",
     coordinates: { lat: 51.5, lon: -0.12 },
     timezone: "Europe/London",
+    premiereAt: "2026-12-19T12:00:00Z",
   },
 ];
 
@@ -113,6 +114,8 @@ export const stories: Story[] = [
     title: "From Dakar to the World",
     standfirst:
       "A journey of resilience, purpose and movement — from the harbour steps of Dakar to everywhere the question travels next.",
+    socialHook: "Begin before you feel ready",
+    hookMinute: "31:10",
     cover:
       "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1500&q=85",
     citySlug: "dakar",
@@ -180,6 +183,8 @@ export const stories: Story[] = [
     title: "The Dyer's Patience",
     standfirst:
       "In the Marrakech medina, colour is slow. A fictional artisan shows us what forty years of indigo can teach forty minutes of film.",
+    socialHook: "Colour is patience you can see",
+    hookMinute: "22:30",
     cover:
       "https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=1500&q=85",
     citySlug: "marrakech",

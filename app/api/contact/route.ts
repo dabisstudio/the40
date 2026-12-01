@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { makeFunctionReference } from "convex/server";
 import { clientIp, isRateLimited, validEmail } from "@/lib/rate-limit";
+import { getConvex } from "@/lib/convex";
 
 const MAX_LEN = 5000;
 
@@ -59,16 +61,33 @@ export async function POST(request: Request) {
     );
   }
 
-  // TODO: forward via provider (Resend notification email / Supabase table) — see .env.example.
-  console.log(
-    `[contact] kind=${kind} name=${name} email=${email} subject=${subject} at=${new Date().toISOString()}`
-  );
+  const convex = getConvex();
+  const successMessage =
+    kind === "partnership"
+      ? "Thank you — our partnerships team will reply shortly."
+      : "Thank you — your message is on its way.";
 
-  return NextResponse.json({
-    ok: true,
-    message:
-      kind === "partnership"
-        ? "Thank you — our partnerships team will reply shortly."
-        : "Thank you — your message is on its way.",
-  });
+  if (!convex) {
+    console.log(
+      `[contact] (stub) kind=${kind} name=${name} email=${email} subject=${subject} at=${new Date().toISOString()}`
+    );
+    return NextResponse.json({ ok: true, message: successMessage });
+  }
+
+  try {
+    await convex.mutation(makeFunctionReference<"mutation">("contact:submit"), {
+      kind,
+      name,
+      email,
+      subject,
+      message,
+    });
+    return NextResponse.json({ ok: true, message: successMessage });
+  } catch (error) {
+    console.error("[contact] convex write failed:", error);
+    return NextResponse.json(
+      { ok: false, error: "Something went wrong sending your message. Please try again." },
+      { status: 502 }
+    );
+  }
 }

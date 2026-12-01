@@ -15,6 +15,8 @@ export interface City {
   coordinates: { lat: number; lon: number };
   /** IANA timezone for the city's live clock, e.g. "Africa/Dakar". */
   timezone: string;
+  /** Premiere moment ISO, e.g. "2026-12-19T12:00:00Z". Drives the living countdown. */
+  premiereAt?: string;
 }
 
 export interface Person {
@@ -23,6 +25,8 @@ export interface Person {
   role: string;
   citySlug: string;
   portrait: string;
+  /** Optional Sanity hotspot focal point (0..1) for face-aware crops. */
+  portraitHotspot?: { x: number; y: number };
   /** Short editorial intro shown on the person card. */
   intro: string;
   /** Illustrative placeholder quote — not attributed to a real person. */
@@ -81,6 +85,10 @@ export interface Story {
   number: string; // e.g. "001"
   title: string;
   standfirst: string;
+  /** Optional on-image social hook (<=7 words). Falls back to title/standfirst. */
+  socialHook?: string;
+  /** Optional hook minute mark, e.g. "22:30". Falls back to a mid-film chapter. */
+  hookMinute?: string;
   cover: string;
   citySlug: string;
   personSlug: string;

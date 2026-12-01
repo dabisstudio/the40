@@ -1,26 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowUpRight, Menu, Search, X } from "lucide-react";
 import { NAV_LINKS } from "@/lib/site";
+import { openPalette } from "@/components/search/CommandPalette";
 
 export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const router = useRouter();
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Escape closes overlays; lock body scroll while an overlay is open.
+  // Escape closes the menu; lock body scroll while it is open.
+  // (Search lives in the global command palette now.)
   useEffect(() => {
-    if (!menuOpen && !searchOpen) return;
+    if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMenuOpen(false);
-        setSearchOpen(false);
-      }
+      if (e.key === "Escape") setMenuOpen(false);
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -28,18 +22,7 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [menuOpen, searchOpen]);
-
-  useEffect(() => {
-    if (searchOpen) searchInputRef.current?.focus();
-  }, [searchOpen]);
-
-  const submitSearch = (e: FormEvent) => {
-    e.preventDefault();
-    const q = query.trim();
-    setSearchOpen(false);
-    router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
-  };
+  }, [menuOpen]);
 
   return (
     <>
@@ -65,12 +48,7 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
           <Link className="outline-pill" href="/participate">
             Join the journey <ArrowUpRight size={14} />
           </Link>
-          <button
-            className="icon-button"
-            aria-label="Search"
-            aria-expanded={searchOpen}
-            onClick={() => setSearchOpen(true)}
-          >
+          <button className="icon-button" aria-label="Search (Cmd+K)" onClick={openPalette}>
             <Search size={19} />
           </button>
           <button
@@ -110,7 +88,7 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
           className="mobile-nav-search"
           onClick={() => {
             setMenuOpen(false);
-            setSearchOpen(true);
+            openPalette();
           }}
         >
           <Search size={18} /> Search stories
@@ -119,39 +97,6 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
           Join the journey <ArrowUpRight size={14} />
         </Link>
       </nav>
-
-      <div
-        className={searchOpen ? "search-overlay open" : "search-overlay"}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Search"
-        aria-hidden={!searchOpen}
-      >
-        <button
-          className="icon-button search-close"
-          aria-label="Close search"
-          onClick={() => setSearchOpen(false)}
-        >
-          <X size={24} />
-        </button>
-        <form className="search-box" onSubmit={submitSearch}>
-          <Search size={20} aria-hidden="true" />
-          <label className="sr-only" htmlFor="site-search">
-            Search stories
-          </label>
-          <input
-            id="site-search"
-            ref={searchInputRef}
-            type="search"
-            placeholder="Search stories, cities, people…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <button type="submit" className="outline-pill">
-            Search
-          </button>
-        </form>
-      </div>
     </>
   );
 }

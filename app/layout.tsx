@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Fraunces, Space_Mono } from "next/font/google";
 import "./globals.css";
 import "./atlas.css";
+import { CommandPalette } from "@/components/search/CommandPalette";
+import { getCities, getPeople, getStories } from "@/lib/content";
+import { buildSearchIndex } from "@/lib/search";
 
 // Display serif (Fraunces) + evidence mono (Space Mono) self-hosted.
 // Body grotesque (Satoshi) loads via Fontshare below with a system fallback
@@ -44,7 +47,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const [stories, people, cities] = await Promise.all([getStories(), getPeople(), getCities()]);
+  const index = buildSearchIndex(stories, people, cities);
   return (
     <html lang="en" className={`${fraunces.variable} ${spaceMono.variable}`}>
       <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="anonymous" />
@@ -52,7 +57,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
         rel="stylesheet"
       />
-      <body>{children}</body>
+      <body>
+        {children}
+        <CommandPalette index={index} />
+      </body>
     </html>
   );
 }

@@ -9,6 +9,15 @@ out/
 .env
 .env*.local
 .env*
+!.env.example
+.dev.vars
+
+# cloudflare
+.open-next/
+.wrangler/
+
+# sanity studio build output
+dist/
 
 # typescript
 tsconfig.tsbuildinfo
@@ -17,3 +26,6 @@ next-env.d.ts
 # misc
 .DS_Store
 *.zip
+
+# social art export cache (regenerable)
+.social-cache/

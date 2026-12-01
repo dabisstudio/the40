@@ -4,9 +4,11 @@ A responsive Next.js homepage starter for THE 40, designed in an editorial × ci
 
 ## Status
 
-Phase 1 foundation done: `.gitignore`, ESLint flat config (`next/core-web-vitals`), `next/font` (DM Sans + Playfair Display), expanded metadata + Open Graph/Twitter defaults, `sitemap.ts`/`robots.ts`, `.env.example` for future Sanity/Resend vars. Build and lint pass.
+Phase 1 foundation done: `.gitignore`, ESLint flat config (`next/core-web-vitals`), `next/font` (Fraunces + Space Mono; Satoshi via Fontshare), expanded metadata + Open Graph/Twitter defaults, `sitemap.ts`/`robots.ts`, `.env.example` for future Sanity/Resend vars. Build and lint pass.
 
-Phase 4 CMS layer done: Sanity schemas (`sanity/schemas/`), optional client (`lib/sanity/`), content fetching layer (`lib/content.ts`) with sample-content fallback. Homepage featured story, stories index/detail and sitemap read through `lib/content.ts`; with no Sanity env vars set, pages render from `lib/data/sample-content.ts`. Build and lint pass without credentials.
+Hosting: Cloudflare Workers via `@opennextjs/cloudflare` — see `CLOUDFLARE.md` (`npm run build:cf`, `npm run preview`, `npm run deploy`).
+
+Phase 4 CMS layer done: Sanity schemas (`studio/schemaTypes/`, project `gwnfenj0`), optional client (`lib/sanity/`), content fetching layer (`lib/content.ts`) with sample-content fallback. Homepage featured story, stories index/detail and sitemap read through `lib/content.ts`; with an empty dataset, pages render from `lib/data/sample-content.ts`. Build and lint pass.
 
 ## Run locally
 
@@ -15,11 +17,13 @@ Phase 4 CMS layer done: Sanity schemas (`sanity/schemas/`), optional client (`li
 3. Run `npm run dev`.
 4. Open `http://localhost:3000`.
 
+Deploy to Cloudflare: `npx wrangler login`, then `npm run deploy`. See `CLOUDFLARE.md` for env vars, secrets and custom domain setup.
+
 ## What's included
 
 - Cinematic atlas homepage: equation hero, scroll-scrubbed manifesto, four numbered chapters (Cities, People, Stories, Lessons), story ledger, city rail, canvas globe, proof band, field log, index of 40, finale
 - Editorial/cinematic visual system (ink/paper + one signal accent)
-- Full route set: stories, episodes, people, cities, experiments, journal, the-40, about, participate, contact, search, privacy, terms
+- Full route set: stories, episodes, people, cities, experiments, journal, the-40, about, participate, your-40, passport, recap, contact, search, privacy, terms
 - Newsletter, nomination and contact APIs with validation + rate limiting
 - Optional Sanity CMS layer with sample-content fallback (see .env.example)
 - Metadata, Open Graph, sitemap, robots, JSON-LD
@@ -27,7 +31,7 @@ Phase 4 CMS layer done: Sanity schemas (`sanity/schemas/`), optional client (`li
 
 ## Important before production
 
-This is a front-end starter, not a deployed or production-integrated website.
+This deploys to Cloudflare Workers today, but editorial content, video and email are not production-integrated yet.
 
 - Replace all sample photography URLs with licensed THE 40 photography/video stills.
 - Replace sample story, city and route links with real CMS content.
@@ -44,17 +48,35 @@ This is a front-end starter, not a deployed or production-integrated website.
 
 Recommended CMS: Sanity. Keep editorial content in Sanity; use a database only for user-generated submissions, membership, or transactional features that need it.
 
-## Sanity CMS setup
+## Sanity CMS + Studio
 
-Sanity is optional. With no Sanity env vars set, the site renders from `lib/data/sample-content.ts` (clearly marked editorial placeholders). To switch to live CMS content:
+Project `gwnfenj0`, dataset `production`. The standalone Studio lives in `studio/` (own `package.json`, deps, build):
 
-1. Create a project at [sanity.io](https://www.sanity.io) (or run `npm create sanity@latest` in a separate `studio/` folder and copy `sanity/schemas/*` into its schema directory).
-2. In the Studio, register the nine document types (`story`, `person`, `city`, `series`, `season`, `experiment`, `lesson`, `mediaAsset`, `siteSettings`) via `sanity/schemas/index.ts` (`schemaTypes`).
-3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SANITY_PROJECT_ID` (and dataset if not `production`).
-4. Add content, then run `npm run dev` — `lib/content.ts` picks up Sanity automatically. Any fetch failure falls back to sample content.
+- `cd studio && npm run dev` → Studio at http://localhost:3333 (log in with your Sanity account).
+- `cd studio && npm run deploy` → publish the Studio (first run asks for a `*.sanity.studio` hostname).
+- Schemas: nine document types (`story`, `person`, `city`, `series`, `season`, `experiment`, `lesson`, `mediaAsset`, `siteSettings`) in `studio/schemaTypes/`. After editing: `npx sanity schema deploy` from `studio/`.
 
-No embedded Studio route ships in this app: the standalone-Studio path above keeps production builds credential-free. The homepage city panel and people/city detail pages are still static or pending (later phases); only the featured story, stories index/detail and sitemap are CMS-backed so far.
+The Next.js app reads through `lib/content.ts`, which prefers Sanity and falls back to `lib/data/sample-content.ts` (marked placeholders) whenever the dataset is empty or unreachable. `.env` already points at the project — publish a story in the Studio and it appears on the site after the next build. No embedded Studio route ships in this app, keeping production web builds credential-free.
 
 ## Visual concept
 
 If included, see `public/images/the40-visual-concept.png`.
+
+## Social art
+
+Build-time generator for share cards, thumbnails, the guest kit and city
+cards (T-01…T-10 + Thumb-A + G-1…G-4):
+
+- `npm run social:build` → `public/social/{crop}/{template}-{slug}.png` (+ `.svg`) + `manifest.json`.
+- `npm run social:teaser -- --story={slug}` → 15s vertical MP4 in `public/social/teaser/`.
+- `npm run social:launch -- --story={slug} --date=YYYY-MM-DD` → dated launch-week plan + captions in `public/social/launch/{slug}/`.
+- `/your-40` fan card generator (client canvas, same G-1 geometry); `npm run social:proof` verifies the renderer.
+- `/passport` stamp collection (localStorage, claim ritual on story/city pages, shareable progress card).
+- Remembering homepage (welcome strip, continue rail with resume reading) + story reading progress with silent resume.
+- Global command palette (Cmd+K): fuzzy search across stories, people, cities, lessons + actions.
+- Living premieres: countdown + notify-me capture on horizon cities (Convex `premiereWatchers`); see `docs/premiere-flip.md` for the flip procedure.
+- Autonomous premiere tick (Convex cron): flips due cities in Sanity, emails watchers via Resend, prunes presence; headcount on premiere bands.
+- Live wall + fan gallery: shared Convex answers/cards with local fallbacks (`npm run social:proof:api` executes the handlers); see `docs/live-wall.md`.
+- Story pages use the T-01 OG crop, person pages G-1, city pages T-06.
+- Re-run before building whenever stories, people, cities, or art change.
+- See `docs/social-system.md` for the Figma rebuild spec and operator guide.

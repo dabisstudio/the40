@@ -1,0 +1,19 @@
+{
+  // THE 40 — Cloudflare Workers config (built by @opennextjs/cloudflare).
+  // Deploy: npm run deploy (runs the Cloudflare build, then uploads).
+  // Secrets NEVER go here — set them with `npx wrangler secret put VAR_NAME`.
+  // See CLOUDFLARE.md for the full env routing table.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "the40",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./.open-next/assets"
+  },
+  "vars": {
+    // Public, non-secret runtime vars only. NEXT_PUBLIC_* values are inlined
+    // at build time from .env (CLI) or dashboard build vars — not from here.
+    "NEXT_PUBLIC_SITE_URL": "https://the40.cc"
+  }
+}

@@ -5,10 +5,24 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:cf": "opennextjs-cloudflare build",
+    "preview": "opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare deploy",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "social:build": "npm run social:bundle && node .social-cache/social-export.mjs",
+    "social:bundle": "esbuild scripts/social-export.ts --bundle --platform=node --format=esm --jsx=automatic --packages=external --outfile=.social-cache/social-export.mjs --log-level=warning",
+    "social:teaser": "npm run social:teaser-bundle && node .social-cache/teaser-export.mjs",
+    "social:teaser-bundle": "esbuild scripts/teaser-export.ts --bundle --platform=node --format=esm --jsx=automatic --packages=external --outfile=.social-cache/teaser-export.mjs --log-level=warning",
+    "social:launch": "npm run social:launch-bundle && node .social-cache/social-launch.mjs",
+    "social:launch-bundle": "esbuild scripts/social-launch.ts --bundle --platform=node --format=esm --jsx=automatic --packages=external --outfile=.social-cache/social-launch.mjs --log-level=warning",
+    "social:proof": "npm run social:proof-bundle && node .social-cache/social-proof.mjs",
+    "social:proof-bundle": "esbuild scripts/social-proof.ts --bundle --platform=node --format=esm --packages=external --outfile=.social-cache/social-proof.mjs --log-level=warning",
+    "social:proof:api": "npm run social:proof:api-bundle && node .social-cache/social-api-proof.cjs",
+    "social:proof:api-bundle": "esbuild scripts/social-api-proof.ts --bundle --platform=node --format=cjs --external:convex --external:convex/server --external:convex/values --external:convex/browser --outfile=.social-cache/social-api-proof.cjs --log-level=warning"
   },
   "dependencies": {
+    "convex": "^1.49.0",
     "framer-motion": "^12.23.0",
     "lenis": "^1.3.27",
     "lucide-react": "^0.468.0",
@@ -19,13 +33,18 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@opennextjs/cloudflare": "^1.20.16",
+    "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.0.0",
     "eslint-config-next": "^15.5.0",
+    "satori": "^0.63.2",
     "tailwindcss": "^4.1.0",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "wrangler": "^4.158.0"
   }
 }

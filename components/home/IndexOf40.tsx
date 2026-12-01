@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCities } from "@/lib/content";
 import { FOOTER_LINKS } from "@/lib/site";
+import { StampedFlag } from "../passport/StampedFlag";
 import { Clock } from "./Clock";
 
 const FLAG: Record<string, string> = {
@@ -35,7 +36,7 @@ export async function IndexOf40() {
                   <span className="index-num">{c.number}</span>
                   <span className="index-name">{c.name}</span>
                   <span className="index-country">{c.country}</span>
-                  <span className={`index-flag ${c.status}`}>{FLAG[c.status] ?? c.status}</span>
+                  <StampedFlag citySlug={c.slug} status={c.status} label={FLAG[c.status] ?? c.status} />
                 </Link>
               </li>
             ))}

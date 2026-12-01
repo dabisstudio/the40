@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-11-19T03:00:28.239Z",
+  "source": "sample",
+  "items": [
+    {
+      "slug": "from-dakar-to-the-world",
+      "fps": 24,
+      "seconds": 15,
+      "frames": 360,
+      "file": "public/social/teaser/t15-from-dakar-to-the-world.mp4",
+      "bytes": 1710360,
+      "fontsHash": "fc44273dc49a",
+      "coverHash": "741b3d0c35d6",
+      "portraitHash": "741b3d0c35d6"
+    }
+  ]
+}

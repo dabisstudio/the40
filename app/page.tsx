@@ -23,12 +23,14 @@ import { IndexOf40 } from "@/components/home/IndexOf40";
 import { JoinSection } from "@/components/home/JoinSection";
 import { Your40Wall } from "@/components/home/Your40Wall";
 import { Finale } from "@/components/home/Finale";
-import { getCities } from "@/lib/content";
+import { WelcomeStrip } from "@/components/journey/WelcomeStrip";
+import { ContinueRail } from "@/components/journey/ContinueRail";
+import { getCities, getStories } from "@/lib/content";
 
 const BRAND_TICKER = ["40 Cities", "40 People", "40 Stories", "40 Lessons"];
 
 export default async function HomePage() {
-  const cities = await getCities();
+  const [cities, stories] = await Promise.all([getCities(), getStories()]);
   const cityTicker = [...cities.map((c) => `${c.name} ${c.number}/40`), "+ 36 more"];
 
   return (
@@ -43,6 +45,7 @@ export default async function HomePage() {
         <LetterboxToggle />
         <ChapterRail />
         <EquationHero />
+        <WelcomeStrip />
         <ManifestoScrub />
         <Ticker items={BRAND_TICKER} tone="paper" />
         <section className="chapter chapter-cities" aria-label="Chapter 01: Cities">
@@ -96,6 +99,18 @@ export default async function HomePage() {
           <FieldLog />
         </section>
         <IndexOf40 />
+        <ContinueRail
+          cities={cities.map((c) => ({
+            slug: c.slug,
+            name: c.name,
+            country: c.country,
+            number: c.number,
+            status: c.status,
+            tagline: c.tagline,
+            image: c.image,
+          }))}
+          stories={stories.map((s) => ({ slug: s.slug, title: s.title, citySlug: s.citySlug }))}
+        />
         <JoinSection />
         <Your40Wall />
         <Finale />

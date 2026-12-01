@@ -8,6 +8,8 @@ const storyProjection = /* groq */ `
   number,
   title,
   standfirst,
+  socialHook,
+  hookMinute,
   "cover": cover.asset->url,
   "citySlug": city->slug.current,
   "personSlug": person->slug.current,
@@ -54,6 +56,7 @@ export const peopleQuery = groq`
     role,
     "citySlug": city->slug.current,
     "portrait": portrait.asset->url,
+    "portraitHotspot": portrait.hotspot { x, y },
     intro,
     quote
   }
@@ -66,6 +69,7 @@ export const personBySlugQuery = groq`
     role,
     "citySlug": city->slug.current,
     "portrait": portrait.asset->url,
+    "portraitHotspot": portrait.hotspot { x, y },
     intro,
     quote
   }
@@ -81,7 +85,8 @@ export const citiesQuery = groq`
     tagline,
     status,
     "coordinates": coordinates { "lat": lat, "lon": lng },
-    timezone
+    timezone,
+    premiereAt
   }
 `;
 
@@ -95,6 +100,7 @@ export const cityBySlugQuery = groq`
     tagline,
     status,
     "coordinates": coordinates { "lat": lat, "lon": lng },
-    timezone
+    timezone,
+    premiereAt
   }
 `;

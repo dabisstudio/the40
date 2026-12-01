@@ -1,0 +1,223 @@
+{
+  "story": "from-dakar-to-the-world",
+  "title": "From Dakar to the World",
+  "premiereDate": "2026-12-01",
+  "url": "https://the40.cc/stories/from-dakar-to-the-world",
+  "generatedAt": "2026-11-19T03:27:23.104Z",
+  "days": [
+    {
+      "offset": -7,
+      "date": "2026-11-24",
+      "label": "Countdown T–07",
+      "posts": [
+        {
+          "slot": "feed/x",
+          "template": "t07",
+          "files": [
+            "public/social/launch/from-dakar-to-the-world/t07-dakar-d07-og.png"
+          ],
+          "note": "Countdown 07 days out"
+        },
+        {
+          "slot": "feed",
+          "template": "t07",
+          "files": [
+            "public/social/launch/from-dakar-to-the-world/t07-dakar-d07-portrait.png"
+          ],
+          "note": "Countdown 07 days out"
+        },
+        {
+          "slot": "story",
+          "template": "t07",
+          "files": [
+            "public/social/launch/from-dakar-to-the-world/t07-dakar-d07-story.png"
+          ],
+          "note": "Countdown 07 days out"
+        }
+      ]
+    },
+    {
+      "offset": -3,
+      "date": "2026-11-28",
+      "label": "Countdown T–03",
+      "posts": [
+        {
+          "slot": "feed/x",
+          "template": "t07",
+          "files": [
+            "public/social/launch/from-dakar-to-the-world/t07-dakar-d03-og.png"
+          ],
+          "note": "Countdown 03 days out"
+        },
+        {
+          "slot": "feed",
+          "template": "t07",
+          "files": [
+            "public/social/launch/from-dakar-to-the-world/t07-dakar-d03-portrait.png"
+          ],
+          "note": "Countdown 03 days out"
+        },
+        {
+          "slot": "story",
+          "template": "t07",
+          "files": [
+            "public/social/launch/from-dakar-to-the-world/t07-dakar-d03-story.png"
+          ],
+          "note": "Countdown 03 days out"
+        }
+      ]
+    },
+    {
+      "offset": -1,
+      "date": "2026-11-30",
+      "label": "Hero promo",
+      "posts": [
+        {
+          "slot": "feed",
+          "template": "t01",
+          "files": [
+            "public/social/portrait/t01-from-dakar-to-the-world.png"
+          ],
+          "note": "Number drop"
+        },
+        {
+          "slot": "story",
+          "template": "t02",
+          "files": [
+            "public/social/story/t02-from-dakar-to-the-world.png"
+          ],
+          "note": "Gaze-to-title"
+        }
+      ]
+    },
+    {
+      "offset": 0,
+      "date": "2026-12-01",
+      "label": "Premiere",
+      "posts": [
+        {
+          "slot": "feed/x",
+          "template": "t01",
+          "files": [
+            "public/social/og/t01-from-dakar-to-the-world.png"
+          ],
+          "note": "Launch card"
+        },
+        {
+          "slot": "youtube",
+          "template": "thumba",
+          "files": [
+            "public/social/thumb/thumba-from-dakar-to-the-world.png"
+          ],
+          "note": "Thumbnail"
+        },
+        {
+          "slot": "feed-carousel",
+          "template": "t09",
+          "files": [
+            "public/social/portrait/t09-from-dakar-to-the-world-01.png",
+            "public/social/portrait/t09-from-dakar-to-the-world-02.png",
+            "public/social/portrait/t09-from-dakar-to-the-world-03.png",
+            "public/social/portrait/t09-from-dakar-to-the-world-04.png",
+            "public/social/portrait/t09-from-dakar-to-the-world-05.png"
+          ],
+          "note": "5 slides"
+        },
+        {
+          "slot": "reels/shorts",
+          "template": "teaser",
+          "files": [
+            "public/social/teaser/t15-from-dakar-to-the-world.mp4"
+          ],
+          "note": "15s teaser"
+        },
+        {
+          "slot": "guest-feed",
+          "template": "g1",
+          "files": [
+            "public/social/og/g1-alieu-jagne.png"
+          ],
+          "note": "Guest posts this"
+        },
+        {
+          "slot": "guest-story",
+          "template": "g1",
+          "files": [
+            "public/social/story/g1-alieu-jagne.png"
+          ],
+          "note": "Guest story"
+        }
+      ]
+    },
+    {
+      "offset": 2,
+      "date": "2026-12-03",
+      "label": "Lessons",
+      "posts": [
+        {
+          "slot": "feed",
+          "template": "t03",
+          "files": [
+            "public/social/portrait/t03-from-dakar-to-the-world.png"
+          ],
+          "note": "Lesson receipt"
+        },
+        {
+          "slot": "story",
+          "template": "t04",
+          "files": [
+            "public/social/story/t04-alieu-jagne.png"
+          ],
+          "note": "Q+A card"
+        },
+        {
+          "slot": "feed/x",
+          "template": "t08",
+          "files": [
+            "public/social/og/t08-from-dakar-to-the-world.png"
+          ],
+          "note": "Proof strip"
+        }
+      ]
+    },
+    {
+      "offset": 4,
+      "date": "2026-12-05",
+      "label": "Depth",
+      "posts": [
+        {
+          "slot": "story",
+          "template": "t10",
+          "files": [
+            "public/social/story/t10-from-dakar-to-the-world.png"
+          ],
+          "note": "Audio teaser"
+        },
+        {
+          "slot": "feed",
+          "template": "t05",
+          "files": [
+            "public/social/portrait/t05-from-dakar-to-the-world.png"
+          ],
+          "note": "Field log"
+        },
+        {
+          "slot": "feed",
+          "template": "g4",
+          "files": [
+            "public/social/og/g4-alieu-jagne.png"
+          ],
+          "note": "Guest pull quote"
+        },
+        {
+          "slot": "feed/x",
+          "template": "t06",
+          "files": [
+            "public/social/og/t06-dakar.png"
+          ],
+          "note": "City passport"
+        }
+      ]
+    }
+  ]
+}
