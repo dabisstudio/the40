@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Space_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import "./atlas.css";
 import { CommandPalette } from "@/components/search/CommandPalette";
@@ -33,6 +34,9 @@ export const metadata: Metadata = {
   },
   description:
     "An exploration of people, places, movement and the experiences that make us human. A 40MinFit Original.",
+  verification: {
+    google: "Ccq3ndDmTJaVHLnmteStFV9_hO-sykxWjqhRqohASHs",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -61,6 +65,27 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         rel="stylesheet"
       />
       <body>
+        {/* Measurement: GTM (analytics) + Clarity (behavior). Public IDs by design. */}
+        <Script
+          id="gtm"
+          strategy="afterInteractive"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-P43KVTV2"
+        />
+        <Script id="gtm-init" strategy="afterInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());`}
+        </Script>
+        <Script id="clarity" strategy="afterInteractive">
+          {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zmkte5qvth");`}
+        </Script>
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-P43KVTV2"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+            title="Google Tag Manager"
+          />
+        </noscript>
         {children}
         <CommandPalette index={index} />
       </body>

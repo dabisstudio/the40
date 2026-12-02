@@ -19,7 +19,13 @@ export function SiteFooter() {
       </div>
       <div className="social-links">
         {SOCIAL_LINKS.map((link) => (
-          <a key={link.label} href={link.href} aria-label={`${link.short} — ${link.label}`}>
+          <a
+            key={link.label}
+            href={link.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${link.short} — ${link.label}`}
+          >
             <span aria-hidden="true">{link.short}</span>
           </a>
         ))}

@@ -41,10 +41,11 @@ export interface SocialLink {
   short: string;
 }
 
-// TODO: replace "#" placeholders with real profile URLs (YouTube, Instagram, Spotify, LinkedIn).
+// Brand handle: @the40stories. Spotify has no handle-URL scheme —
+// replace the search URL with the show link once it exists.
 export const SOCIAL_LINKS: SocialLink[] = [
-  { href: "#", label: "YouTube", short: "YT" },
-  { href: "#", label: "Instagram", short: "IG" },
-  { href: "#", label: "Spotify", short: "SP" },
-  { href: "#", label: "LinkedIn", short: "IN" },
+  { href: "https://www.youtube.com/@the40stories", label: "YouTube", short: "YT" },
+  { href: "https://www.instagram.com/the40stories", label: "Instagram", short: "IG" },
+  { href: "https://open.spotify.com/search/the40stories", label: "Spotify", short: "SP" },
+  { href: "https://www.linkedin.com/company/the40stories", label: "LinkedIn", short: "IN" },
 ];
