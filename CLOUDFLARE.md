@@ -13,7 +13,7 @@ Stream = video, R2 = archive, Resend = email).
 | `npm run build`       | Plain Next.js production build                |
 | `npm run build:cf`    | Cloudflare Worker build (`.open-next/`)       |
 | `npm run preview`     | Serve the Worker build locally via workerd    |
-| `npm run deploy`      | Build + deploy to your Cloudflare account     |
+| `npm run deploy`      | Deploy the current `.open-next/` build (does NOT rebuild — run `build:cf` first) |
 
 First deploy: `npx wrangler login`, then `npm run deploy`.
 Custom domain (`the40.cc`): Cloudflare dashboard → Workers & Pages →
