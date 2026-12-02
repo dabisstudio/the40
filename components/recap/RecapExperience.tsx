@@ -8,7 +8,14 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { browserStore, loadPassport, type Passport } from "@/lib/passport";
-import { buildRecap, type RecapCity, type WallAnswer } from "@/lib/recap";
+import {
+  SHARE_UNLOCK_STAMPS,
+  buildRecap,
+  shareUnlocked,
+  type RecapCity,
+  type RecapStamp,
+  type WallAnswer,
+} from "@/lib/recap";
 import { loadG1Fonts } from "@/lib/social/canvas/g1canvas";
 import { renderRecapCard } from "@/lib/social/canvas/recapcard";
 import { SIGNATURE_QUESTION } from "@/lib/social/tokens";
@@ -37,6 +44,76 @@ function loadWall(): WallAnswer[] {
 
 function fmtDate(at: number): string {
   return new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" });
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/** One season scene: reveals on scroll, replays on demand. */
+function RecapStep({ stamp, index }: { stamp: RecapStamp; index: number }) {
+  const ref = useRef<HTMLLIElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [pulse, setPulse] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const replay = () => {
+    ref.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "center",
+    });
+    setPulse(true);
+    window.setTimeout(() => setPulse(false), 950);
+  };
+
+  return (
+    <li
+      ref={ref}
+      id={`recap-scene-${index + 1}`}
+      className={`recap-step${visible ? " is-visible" : ""}${pulse ? " is-pulsing" : ""}`}
+    >
+      <span className="recap-n" aria-hidden="true">
+        {stamp.n}
+      </span>
+      <div className="recap-scene">
+        <p className="recap-when">
+          Scene {index + 1} · {fmtDate(stamp.at)} · {stamp.minutes} min
+        </p>
+        <p className="recap-place">
+          {stamp.storySlug ? (
+            <Link href={`/stories/${stamp.storySlug}`}>{stamp.name}</Link>
+          ) : (
+            stamp.name
+          )}
+        </p>
+        <button type="button" className="recap-replay" onClick={replay}>
+          Replay scene
+        </button>
+      </div>
+    </li>
+  );
 }
 
 export function RecapExperience({
@@ -200,19 +277,16 @@ export function RecapExperience({
       </dl>
 
       {stats.stamps.length > 0 && (
-        <ol className="recap-timeline">
-          {stats.stamps.map((s) => (
-            <li key={`${s.n}-${s.at}`}>
-              <span className="recap-n">{s.n}</span>
-              <span className="recap-place">
-                {s.storySlug ? <Link href={`/stories/${s.storySlug}`}>{s.name}</Link> : s.name}
-              </span>
-              <span className="recap-when">
-                {fmtDate(s.at)} · {s.minutes} min
-              </span>
-            </li>
-          ))}
-        </ol>
+        <>
+          <a className="skip-link" href="#recap-share">
+            Skip the season story
+          </a>
+          <ol className="recap-steps" aria-label="Season story, scene by scene">
+            {stats.stamps.map((s, i) => (
+              <RecapStep key={`${s.n}-${s.at}`} stamp={s} index={i} />
+            ))}
+          </ol>
+        </>
       )}
 
       {stats.latestAnswer && (
@@ -222,25 +296,39 @@ export function RecapExperience({
         </figure>
       )}
 
-      <div className="passport-share">
+      <div className="passport-share" id="recap-share">
         <h2>Take the season with you</h2>
-        <p>One card, your numbers. New stamps redraw it next visit.</p>
-        <canvas
-          ref={canvasRef}
-          width={1080}
-          height={1350}
-          className="passport-canvas"
-          role="img"
-          aria-label="Preview of your season recap card"
-        />
-        <div className="gen-actions">
-          <button type="button" className="cta primary" onClick={() => void download()} disabled={!fontsReady}>
-            Download card
-          </button>
-          <button type="button" className="cta" onClick={() => void share()} disabled={!fontsReady}>
-            Share
-          </button>
-        </div>
+        {shareUnlocked(stats) ? (
+          <>
+            <p>One card, your numbers. New stamps redraw it next visit.</p>
+            <canvas
+              ref={canvasRef}
+              width={1080}
+              height={1350}
+              className="passport-canvas"
+              role="img"
+              aria-label="Preview of your season recap card"
+            />
+            <div className="gen-actions">
+              <button type="button" className="cta primary" onClick={() => void download()} disabled={!fontsReady}>
+                Download card
+              </button>
+              <button type="button" className="cta" onClick={() => void share()} disabled={!fontsReady}>
+                Share
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="share-gate">
+            <p>
+              Your card unlocks at {SHARE_UNLOCK_STAMPS} stamps — {stats.count}/
+              {SHARE_UNLOCK_STAMPS} so far. The season is just getting good.
+            </p>
+            <Link className="cta primary" href="/cities">
+              Keep exploring
+            </Link>
+          </div>
+        )}
         {status && (
           <p className="form-note" role="status">
             {status}

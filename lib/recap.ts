@@ -41,6 +41,14 @@ export interface RecapStats {
   empty: boolean;
 }
 
+/** Stamps required to unlock the shareable season card. */
+export const SHARE_UNLOCK_STAMPS = 3;
+
+/** True when the passport holds enough stamps for the share card. */
+export function shareUnlocked(stats: Pick<RecapStats, "count">): boolean {
+  return stats.count >= SHARE_UNLOCK_STAMPS;
+}
+
 /** "40 min" → 40. Exported for server components building minute maps. */
 export function filmMinutesFor(duration: string | undefined): number {
   const n = parseInt(duration ?? "40", 10);

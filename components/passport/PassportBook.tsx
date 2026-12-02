@@ -12,11 +12,13 @@ import {
   claimable,
   hasStamp,
   loadPassport,
+  notifyPassportChanged,
   rankFor,
   savePassport,
   stampCity,
   stampCount,
   type Passport,
+  type StorageLike,
 } from "@/lib/passport";
 import { loadG1Fonts } from "@/lib/social/canvas/g1canvas";
 import { cellsFor, renderPassportCard } from "@/lib/social/canvas/passportcard";
@@ -52,6 +54,7 @@ export function PassportBook({ cities, stories }: { cities: CityLite[]; stories:
   const [passport, setPassport] = useState<Passport | null>(null);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState("");
+  const [backupStatus, setBackupStatus] = useState("");
   const [fontsReady, setFontsReady] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -114,6 +117,7 @@ export function PassportBook({ cities, stories }: { cities: CityLite[]; stories:
     }
     setPassport(next);
     setFailed(false);
+    notifyPassportChanged();
   };
 
   const canvasBlob = (): Promise<Blob | null> => {
@@ -159,6 +163,47 @@ export function PassportBook({ cities, stories }: { cities: CityLite[]; stories:
     } catch {
       setStatus("Copy blocked by the browser — download the card and paste the link manually.");
     }
+  };
+
+  const exportBackup = () => {
+    if (!passport) return;
+    try {
+      const blob = new Blob([JSON.stringify(passport, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "the40-passport.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setBackupStatus(`Exported — ${stampCount(passport)} stamps backed up.`);
+    } catch {
+      setBackupStatus("Export failed in this browser — try a screenshot instead.");
+    }
+  };
+
+  const importBackup = async (file: File) => {
+    let text: string;
+    try {
+      text = await file.text();
+      JSON.parse(text);
+    } catch {
+      setBackupStatus("That file isn't a THE 40 passport export — nothing imported.");
+      return;
+    }
+    const probe: StorageLike = { getItem: () => text, setItem: () => {} };
+    const next = loadPassport(probe);
+    const marks = stampCount(next) + Object.keys(next.want).length + Object.keys(next.saved).length;
+    if (marks === 0) {
+      setBackupStatus("That file holds no stamps or marks — nothing imported.");
+      return;
+    }
+    if (!savePassport(next, browserStore())) {
+      setFailed(true);
+      return;
+    }
+    setPassport(next);
+    setFailed(false);
+    notifyPassportChanged();
+    setBackupStatus(`Imported — ${stampCount(next)} stamps restored.`);
   };
 
   return (
@@ -247,6 +292,34 @@ export function PassportBook({ cities, stories }: { cities: CityLite[]; stories:
         {status && (
           <p className="form-note" role="status">
             {status}
+          </p>
+        )}
+      </div>
+
+      <div className="passport-backup">
+        <h2>Back up your passport</h2>
+        <p>Stamps live in this browser. Export a copy, or restore one — importing replaces what is here.</p>
+        <div className="gen-actions">
+          <button type="button" className="cta" onClick={() => void exportBackup()} disabled={!passport}>
+            Export JSON
+          </button>
+          <label className="cta">
+            Import backup
+            <input
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void importBackup(file);
+              }}
+            />
+          </label>
+        </div>
+        {backupStatus && (
+          <p className="form-note" role="status">
+            {backupStatus}
           </p>
         )}
       </div>

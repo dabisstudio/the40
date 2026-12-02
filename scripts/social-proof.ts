@@ -14,15 +14,30 @@ import { renderG1Portrait, type FanCardInput } from "../lib/social/canvas/g1canv
 import { wrapTracked } from "../lib/social/canvas/text";
 import {
   claimable,
+  hasSaved,
   hasStamp,
+  hasWant,
   loadPassport,
   rankFor,
   savePassport,
   stampCity,
   stampCount,
+  toggleSaved,
+  toggleWant,
   type StorageLike,
 } from "../lib/passport";
-import { buildRecap } from "../lib/recap";
+import { SHARE_UNLOCK_STAMPS, buildRecap, shareUnlocked } from "../lib/recap";
+import {
+  haversineKm,
+  nearbyCities,
+  relatedStories,
+  relatedToCity,
+  topicSlug,
+} from "../lib/related";
+import { parseCityFilter, visibleBlocks } from "../lib/city-filter";
+import { VOICE_PROMPTS, parseKeywords, promptById } from "../lib/voice-prompts";
+import { buildQuiz } from "../lib/story-quiz";
+import { defaultVisibility, isPublicRow, parseVisibility } from "../lib/visibility";
 import { renderRecapCard } from "../lib/social/canvas/recapcard";
 import { buildSearchIndex, fuzzyScore, rankEntries, searchGrouped } from "../lib/search";
 import { formatPremiereDate, pad2, parsePremiereAt, remaining } from "../lib/premiere";
@@ -197,6 +212,27 @@ function main(): void {
   check("claim + persist round-trip", savePassport(p, store) === true && hasStamp(loadPassport(store), "dakar"));
   const idem = stampCity(p, "dakar", "other");
   check("first claim wins", stampCount(idem) === 1 && idem.stamps["dakar"].storySlug === "from-dakar-to-the-world");
+  p = toggleWant(p, "rabat", "s2");
+  check("want toggles on", hasWant(p, "rabat") && !hasStamp(p, "rabat"));
+  p = toggleWant(p, "rabat", "s2");
+  check("want toggles off", !hasWant(p, "rabat"));
+  p = toggleSaved(p, "rabat", "s2");
+  check("saved toggles on + persists", hasSaved(p, "rabat") && savePassport(p, store) && hasSaved(loadPassport(store), "rabat"));
+  const exported = JSON.stringify(p);
+  const wipe: StorageLike = { getItem: () => null, setItem: () => {} };
+  check("wiped store is empty", stampCount(loadPassport(wipe)) === 0);
+  const importStore: StorageLike = { getItem: () => exported, setItem: () => {} };
+  const imported = loadPassport(importStore);
+  check(
+    "export→wipe→import round-trips",
+    stampCount(imported) === stampCount(p) &&
+      hasStamp(imported, "dakar") &&
+      hasSaved(imported, "rabat") &&
+      imported.stamps["dakar"].storySlug === "from-dakar-to-the-world",
+  );
+  mem.set("the40-passport", JSON.stringify({ v: 1, createdAt: 1, stamps: { dakar: { citySlug: "dakar", storySlug: "s1", at: 7 } } }));
+  const migrated = loadPassport(store);
+  check("v1 migrates to v2", migrated.v === 2 && hasStamp(migrated, "dakar") && !hasWant(migrated, "dakar") && !hasSaved(migrated, "dakar"));
   check("save reports storage failure", savePassport(p, throwing) === false && savePassport(p, null) === false);
   mem.set("the40-passport", "{corrupt");
   check("corrupt JSON recovers fresh", stampCount(loadPassport(store)) === 0);
@@ -211,19 +247,21 @@ function main(): void {
     { slug: "dakar", name: "Dakar", number: "03" },
     { slug: "marrakech", name: "Marrakech", number: "01" },
   ];
-  const emptyStats = buildRecap({ v: 1, createdAt: 0, stamps: {} }, [], cities, {});
+  const emptyStats = buildRecap({ v: 2, createdAt: 0, stamps: {}, want: {}, saved: {} }, [], cities, {});
   check("empty recap flagged", emptyStats.empty && emptyStats.count === 0 && emptyStats.minutes === 0);
   const day = 86_400_000;
   const t0 = Date.parse("2026-11-01T00:00:00Z");
   const full = buildRecap(
     {
-      v: 1,
+      v: 2,
       createdAt: t0,
       stamps: {
         dakar: { citySlug: "dakar", storySlug: "s1", at: t0 },
         marrakech: { citySlug: "marrakech", storySlug: "s2", at: t0 + 9 * day },
         nowhere: { citySlug: "nowhere", storySlug: "sx", at: t0 },
       },
+      want: {},
+      saved: {},
     },
     [
       { id: "a", name: "Amara", text: "First.", at: t0 },
@@ -299,6 +337,75 @@ function main(): void {
   check("next unstamped showing city", nextCity(ncities, new Set())?.slug === "a");
   check("next skips stamped", nextCity(ncities, new Set(["a"]))?.slug === "b");
   check("all stamped → complete", nextCity(ncities, new Set(["a", "b"])) === null);
+  const watch = nextCity(ncities, new Set(), new Set(["b"]));
+  check("non-showing wanted skipped", watch?.slug === "a" && watch?.mode === "continue");
+  const ncities2 = [
+    { slug: "a", name: "A", number: "01", status: "now-showing", tagline: "", image: "" },
+    { slug: "b", name: "B", number: "02", status: "now-showing", tagline: "", image: "" },
+  ];
+  const watch2 = nextCity(ncities2, new Set(), new Set(["b"]));
+  check("watchlist pick flagged", watch2?.slug === "b" && watch2?.mode === "watchlist");
+  const watch3 = nextCity(ncities2, new Set(["b"]), new Set(["b"]));
+  check("stamped watchlist entry skipped", watch3?.slug === "a" && watch3?.mode === "continue");
+  const evicted = stampCity(toggleWant(loadPassport(store), "a", "s"), "a", "s");
+  check("stamp auto-evicts want", hasStamp(evicted, "a") && !hasWant(evicted, "a"));
+
+  // 9b. Relations: haversine, nearby ordering, shared-lesson matching.
+  const dakar = { lat: 14.69, lon: -17.44 };
+  const marrakech = { lat: 31.63, lon: -7.99 };
+  const dm = haversineKm(dakar, marrakech);
+  check("haversine dakar↔marrakech sane", dm > 1500 && dm < 2500);
+  check("haversine symmetric + zero", haversineKm(marrakech, dakar) === dm && haversineKm(dakar, dakar) === 0);
+  const rcities = [
+    { slug: "dakar", name: "Dakar", country: "Senegal", number: "03", tagline: "", image: "", status: "now-showing", coordinates: dakar },
+    { slug: "marrakech", name: "Marrakech", country: "Morocco", number: "01", tagline: "", image: "", status: "now-showing", coordinates: marrakech },
+    { slug: "rabat", name: "Rabat", country: "Morocco", number: "02", tagline: "", image: "", status: "in-production", coordinates: { lat: 34.02, lon: -6.84 } },
+    { slug: "london", name: "London", country: "UK", number: "04", tagline: "", image: "", status: "coming-soon", coordinates: { lat: 51.5, lon: -0.12 } },
+  ];
+  const near = nearbyCities(rcities, "dakar");
+  check("nearby ordered + excludes self", near.length === 3 && near[0]?.city.slug === "marrakech" && near.every((n) => n.city.slug !== "dakar" && n.km > 0));
+  check("nearby unknown origin empty", nearbyCities(rcities, "nope").length === 0);
+  check("nearby single city empty", nearbyCities(rcities.slice(0, 1), "dakar").length === 0);
+  check("topic slug", topicSlug("  Begin before you feel ready! ") === "begin-before-you-feel-ready");
+  const rstories = [
+    { slug: "s1", number: "001", title: "S1", lessons: [{ title: "Ask one question well" }, { title: "Begin before you feel ready" }], publishedAt: "2026-01-01" },
+    { slug: "s2", number: "002", title: "S2", lessons: [{ title: "  ask ONE question WELL " }], publishedAt: "2026-02-01" },
+    { slug: "s3", number: "003", title: "S3", lessons: [{ title: "Unrelated craft" }], publishedAt: "2026-03-01" },
+  ];
+  const rel = relatedStories(rstories, rstories[0]!);
+  check("shared lesson matches normalized", rel.length === 1 && rel[0]?.story.slug === "s2" && rel[0]?.topics.length === 1);
+  check("no shared lesson empty", relatedStories(rstories, rstories[2]!).length === 0);
+  const cityRel = relatedToCity(rstories, [rstories[0]!, rstories[1]!]);
+  check("city related excludes own", cityRel.length === 0);
+  const cityRel2 = relatedToCity(rstories, [rstories[0]!]);
+  check("city related finds other", cityRel2.length === 1 && cityRel2[0]?.story.slug === "s2");
+  check("filter parses people/stories", parseCityFilter("people") === "people" && parseCityFilter("stories") === "stories");
+  check("filter degrades to all", parseCityFilter(null) === "all" && parseCityFilter("") === "all" && parseCityFilter("nope") === "all");
+  const vb = visibleBlocks("people", 2, 1);
+  check("filter people hides stories", vb.people && !vb.stories);
+  const vb0 = visibleBlocks("stories", 2, 0);
+  check("zero-count block hidden", !vb0.people && !vb0.stories);
+  const vball = visibleBlocks("all", 0, 0);
+  check("empty city hides both", !vball.people && !vball.stories);
+  check("prompt library stable", VOICE_PROMPTS.length === 8 && promptById("p-40")?.text === "What is worth your 40?" && promptById("nope") === undefined);
+  check("keywords parse + dedupe + cap", JSON.stringify(parseKeywords(" craft,, dawn ,craft ")) === JSON.stringify(["craft", "dawn"]));
+  check("keywords cap 8", parseKeywords("a,b,c,d,e,f,g,h,i,j").length === 8);
+  check("share gate threshold", SHARE_UNLOCK_STAMPS === 3 && shareUnlocked({ count: 2 }) === false && shareUnlocked({ count: 3 }) === true);
+  const qcities = [
+    { slug: "a", name: "A" },
+    { slug: "b", name: "B" },
+    { slug: "c", name: "C" },
+    { slug: "d", name: "D" },
+  ];
+  const q1 = buildQuiz("s1", ["Patience", "Craft"], qcities, "b");
+  const q2 = buildQuiz("s1", ["Patience", "Craft"], qcities, "b");
+  check("quiz deterministic", JSON.stringify(q1) === JSON.stringify(q2));
+  check("quiz has answer + 4 options", q1 !== null && q1.options.length === 4 && q1.options.some((o) => o.slug === "b") && q1.correctSlug === "b");
+  check("quiz needs 2+ cities", buildQuiz("s1", ["Patience"], qcities.slice(0, 1), "a") === null);
+  check("quiz needs lessons + known city", buildQuiz("s1", [], qcities, "b") === null && buildQuiz("s1", ["Patience"], qcities, "zz") === null);
+  check("visibility parses strictly", parseVisibility("public") === "public" && parseVisibility("PUBLIC") === null && parseVisibility("") === null && parseVisibility(undefined) === null);
+  check("visibility defaults private", defaultVisibility() === "private");
+  check("public filter keeps public + legacy", isPublicRow({ visibility: "public" }) && isPublicRow({}) && !isPublicRow({ visibility: "community" }) && !isPublicRow({ visibility: "private" }));
 
   // 10. Search core: fuzzy scoring, ranking, grouping, index shape.
   check("prefix beats subsequence", fuzzyScore("mar", "Marrakech") > fuzzyScore("mar", "From Dakar to the World"));

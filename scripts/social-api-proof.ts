@@ -13,6 +13,8 @@ import {
 } from "../app/api/fan-cards/route";
 import { POST as uploadPOST } from "../app/api/fan-cards/upload-url/route";
 import { GET as presenceGET, POST as presencePOST } from "../app/api/presence/route";
+import { POST as nomPOST } from "../app/api/nominations/route";
+import { POST as nomUploadPOST } from "../app/api/nominations/upload-url/route";
 
 // Force stub mode regardless of ambient env (getConvex reads lazily).
 delete process.env.CONVEX_URL;
@@ -108,6 +110,55 @@ async function main(): Promise<void> {
     req("http://x/api/presence", { method: "POST", ip: "p2", body: { sessionId: "" } }),
   );
   check("presence rejects empty session", badBeat.status === 400);
+
+  // Nominations: metadata-at-save validation (stub mode accepts valid).
+  const nomBase = { kind: "nominate", name: "A", nominee: "B", city: "Dakar", email: "a@x.co", story: "A story." };
+  const nomMeta = await nomPOST(
+    req("http://x/api/nominations", {
+      method: "POST",
+      ip: "n1",
+      body: { ...nomBase, title: "T", summary: "S", keywords: ["craft", "dawn"], promptIds: ["p-40"], photoStorageId: "sid" },
+    }),
+  );
+  check("nominations metadata stub-accepted", nomMeta.status === 200);
+  const nomLongTitle = await nomPOST(
+    req("http://x/api/nominations", { method: "POST", ip: "n2", body: { ...nomBase, title: "x".repeat(121) } }),
+  );
+  check("nominations long title → 400", nomLongTitle.status === 400);
+  const nomLongSummary = await nomPOST(
+    req("http://x/api/nominations", { method: "POST", ip: "n3", body: { ...nomBase, summary: "x".repeat(281) } }),
+  );
+  check("nominations long summary → 400", nomLongSummary.status === 400);
+  const nomBadKw = await nomPOST(
+    req("http://x/api/nominations", { method: "POST", ip: "n4", body: { ...nomBase, keywords: ["x".repeat(41)] } }),
+  );
+  check("nominations long keyword → 400", nomBadKw.status === 400);
+  const nomBadKwType = await nomPOST(
+    req("http://x/api/nominations", { method: "POST", ip: "n5", body: { ...nomBase, keywords: "craft" } }),
+  );
+  check("nominations keyword string → 400", nomBadKwType.status === 400);
+  const nomBadPrompt = await nomPOST(
+    req("http://x/api/nominations", { method: "POST", ip: "n6", body: { ...nomBase, promptIds: "p-40" } }),
+  );
+  check("nominations prompt string → 400", nomBadPrompt.status === 400);
+  const nomBadPhoto = await nomPOST(
+    req("http://x/api/nominations", { method: "POST", ip: "n7", body: { ...nomBase, photoStorageId: 42 } }),
+  );
+  check("nominations photo non-string → 400", nomBadPhoto.status === 400);
+  const nomUpload = await nomUploadPOST(req("http://x/api/nominations/upload-url", { method: "POST", ip: "n8" }));
+  check("nominations upload-url stub → honest 503", nomUpload.status === 503);
+  const nomConsent = await nomPOST(
+    req("http://x/api/nominations", { method: "POST", ip: "n9", body: { ...nomBase, visibility: "public", releaseAccepted: true } }),
+  );
+  check("nominations consent stub-accepted", nomConsent.status === 200);
+  const nomBadVis = await nomPOST(
+    req("http://x/api/nominations", { method: "POST", ip: "n10", body: { ...nomBase, visibility: "everyone" } }),
+  );
+  check("nominations bad visibility → 400", nomBadVis.status === 400);
+  const nomBadRel = await nomPOST(
+    req("http://x/api/nominations", { method: "POST", ip: "n11", body: { ...nomBase, releaseAccepted: "yes" } }),
+  );
+  check("nominations bad release → 400", nomBadRel.status === 400);
 
   if (failures > 0) {
     console.error(`\n${failures} proof check(s) failed.`);

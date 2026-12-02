@@ -41,6 +41,9 @@ export function ManifestoScrub() {
 
   return (
     <section className="manifesto-scrub" id="manifesto" ref={ref} aria-label="THE 40 manifesto">
+      <a className="skip-link" href="#chapter-01">
+        Skip manifesto
+      </a>
       <div className="manifesto-sticky">
         <p className="manifesto-lines">
           {LINES.map((line, li) => {

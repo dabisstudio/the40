@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { ShareButtons } from "@/components/ui/ShareButtons";
+import { CityFilterChips } from "@/components/cities/CityFilterChips";
 import { StampButton } from "@/components/passport/StampButton";
 import { VisitRecorder } from "@/components/journey/VisitRecorder";
 import { PremiereCountdown } from "@/components/premiere/PremiereCountdown";
 import { getCities, getCity, getPeople, getStories } from "@/lib/content";
+import { nearbyCities, relatedToCity, topicSlug } from "@/lib/related";
 import { cityOgImage } from "@/lib/social/paths";
 import { SITE_URL } from "@/lib/site";
 
@@ -47,19 +50,32 @@ export default async function CityDetailPage({ params }: Props) {
   const city = await getCity(slug);
   if (!city) notFound();
 
-  const [people, stories] = await Promise.all([getPeople(), getStories()]);
+  const [people, stories, cities] = await Promise.all([getPeople(), getStories(), getCities()]);
   const cityPeople = people.filter((p) => p.citySlug === city.slug);
   const cityStories = stories.filter((s) => s.citySlug === city.slug);
+  const nearby = nearbyCities(cities, city.slug);
+  const related = relatedToCity(stories, cityStories);
   const shareUrl = `${SITE_URL}/cities/${city.slug}`;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "City",
-    name: city.name,
-    description: city.tagline,
-    image: [city.image],
-    url: shareUrl,
-  };
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "City",
+      name: city.name,
+      description: city.tagline,
+      image: [city.image],
+      url: shareUrl,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Cities", item: `${SITE_URL}/cities` },
+        { "@type": "ListItem", position: 3, name: city.name, item: shareUrl },
+      ],
+    },
+  ];
 
   return (
     <main>
@@ -101,8 +117,30 @@ export default async function CityDetailPage({ params }: Props) {
       ) : null}
 
       <section className="city-detail" aria-label={`About ${city.name}`}>
-        {cityPeople.length > 0 ? (
+        {city.overview && city.overview.length > 0 ? (
           <div className="city-block">
+            <Eyebrow tone="light" rule>
+              About {city.name}
+            </Eyebrow>
+            {city.overview.map((para, i) => (
+              <p key={i} className="city-about">
+                {para}
+              </p>
+            ))}
+          </div>
+        ) : null}
+
+        <Suspense fallback={null}>
+          <CityFilterChips
+            citySlug={city.slug}
+            cityName={city.name}
+            peopleCount={cityPeople.length}
+            storiesCount={cityStories.length}
+          />
+        </Suspense>
+
+        {cityPeople.length > 0 ? (
+          <div className="city-block" id="city-people-block">
             <Eyebrow tone="light" rule>
               People of {city.name}
             </Eyebrow>
@@ -119,7 +157,7 @@ export default async function CityDetailPage({ params }: Props) {
         ) : null}
 
         {cityStories.length > 0 ? (
-          <div className="city-block">
+          <div className="city-block" id="city-stories-block">
             <Eyebrow tone="light" rule>
               Stories from {city.name}
             </Eyebrow>
@@ -133,10 +171,70 @@ export default async function CityDetailPage({ params }: Props) {
             ))}
           </div>
         ) : (
-          <p className="city-empty">
+          <p className="city-empty" id="city-stories-block">
             The {city.name} story is still on the road — check back soon.
           </p>
         )}
+
+        <p className="city-empty" id="city-filter-empty" hidden>
+          Nothing under this filter yet — try “All”.
+        </p>
+
+        {nearby.length > 0 ? (
+          <div className="city-block" id="nearby">
+            <Eyebrow tone="light" rule>
+              Nearby cities
+            </Eyebrow>
+            <div className="explore-cards">
+              {nearby.map(({ city: n, km }) => (
+                <Link key={n.slug} className="explore-card" href={`/cities/${n.slug}`}>
+                  <p className="story-number">
+                    CITY {n.number} · {km.toLocaleString("en-GB")} KM AWAY
+                  </p>
+                  <h3>{n.name}</h3>
+                  <p>{n.tagline}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {related.length > 0 ? (
+          <div className="city-block" id="related">
+            <Eyebrow tone="light" rule>
+              Related stories
+            </Eyebrow>
+            {related.map(({ story: r, topics }) => {
+              const topic = topics[0] ?? "";
+              if (!topic) return null;
+              return (
+                <Link
+                  key={r.slug}
+                  className="next-story"
+                  href={`/stories/${r.slug}#topic-${topicSlug(topic)}`}
+                >
+                  <span className="next-kicker">
+                    More on {topic} · Story {r.number} <ArrowRight size={14} />
+                  </span>
+                  <span className="next-title">{r.title}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {city.practicalInfo && city.practicalInfo.length > 0 ? (
+          <div className="city-block">
+            <Eyebrow tone="light" rule>
+              Know before you go
+            </Eyebrow>
+            <ul className="know-list">
+              {city.practicalInfo.map((tip, i) => (
+                <li key={i}>{tip}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         <div className="city-block">
           <Eyebrow tone="light" rule>
@@ -149,6 +247,21 @@ export default async function CityDetailPage({ params }: Props) {
             storySlug={cityStories[0]?.slug ?? ""}
           />
         </div>
+
+        {city.sources && city.sources.length > 0 ? (
+          <details className="sources">
+            <summary>Sources ({city.sources.length})</summary>
+            <ul>
+              {city.sources.map((s) => (
+                <li key={s.url}>
+                  <a href={s.url} target="_blank" rel="noreferrer">
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
 
         <ShareButtons url={shareUrl} title={`${city.name} | THE 40`} label={`Share ${city.name}`} />
 

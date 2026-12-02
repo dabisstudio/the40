@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Menu, Search, X } from "lucide-react";
 import { NAV_LINKS } from "@/lib/site";
 import { openPalette } from "@/components/search/CommandPalette";
+import { PassportHairline, PassportMini } from "@/components/passport/PassportProgress";
 
 export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -45,6 +46,7 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
           ))}
         </nav>
         <div className="header-actions">
+          <PassportMini />
           <Link className="outline-pill" href="/participate">
             Join the journey <ArrowUpRight size={14} />
           </Link>
@@ -60,6 +62,7 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
             <Menu size={21} />
           </button>
         </div>
+        <PassportHairline />
       </header>
 
       <nav

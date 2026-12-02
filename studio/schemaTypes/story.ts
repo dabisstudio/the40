@@ -121,6 +121,20 @@ export const story = defineType({
         },
       ],
     }),
+    defineField({
+      name: "credits",
+      title: "Film credits",
+      type: "array",
+      of: [
+        {
+          type: "object",
+          fields: [
+            defineField({ name: "role", title: "Role", type: "string" }),
+            defineField({ name: "name", title: "Name", type: "string" }),
+          ],
+        },
+      ],
+    }),
     defineField({ name: "publishedAt", title: "Published at", type: "datetime" }),
     defineField({ name: "readingMinutes", title: "Reading time (minutes)", type: "number" }),
     defineField({

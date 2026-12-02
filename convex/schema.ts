@@ -19,6 +19,17 @@ export default defineSchema({
     city: v.string(),
     email: v.string(),
     story: v.string(),
+    // Metadata-at-save (all optional): title/summary/photo + prompt ids +
+    // keywords (array) with a joined lowercase copy for keyword discovery.
+    title: v.optional(v.string()),
+    summary: v.optional(v.string()),
+    photoStorageId: v.optional(v.string()),
+    promptIds: v.optional(v.array(v.string())),
+    keywords: v.optional(v.array(v.string())),
+    keywordsText: v.optional(v.string()),
+    visibility: v.optional(v.string()), // "public" | "community" | "private"
+    releaseAccepted: v.optional(v.boolean()),
+    releaseAt: v.optional(v.number()),
     status: v.string(), // "new" | "reviewed" | "accepted" | "archived"
     createdAt: v.number(),
   }).index("by_status", ["status"]),
@@ -46,6 +57,7 @@ export default defineSchema({
     name: v.string(),
     text: v.string(),
     status: v.string(), // "live" | "hidden" (moderation)
+    visibility: v.optional(v.string()), // "public" | "community" | "private" (absent = public)
     createdAt: v.number(),
   }).index("by_status_time", ["status", "createdAt"]),
 
@@ -55,6 +67,7 @@ export default defineSchema({
     city: v.string(),
     answer: v.string(),
     status: v.string(), // "live" | "hidden" (moderation)
+    visibility: v.optional(v.string()), // "public" | "community" | "private" (absent = public)
     createdAt: v.number(),
   }).index("by_status_time", ["status", "createdAt"]),
 

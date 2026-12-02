@@ -16,6 +16,14 @@ export const cities: City[] = [
     status: "now-showing",
     coordinates: { lat: 31.63, lon: -7.99 },
     timezone: "Africa/Casablanca",
+    overview: [
+      "Illustrative placeholder: Marrakech rewards the unhurried. This is where THE 40 learned that a city is not a backdrop — it is a co-author.",
+    ],
+    practicalInfo: [
+      "Illustrative placeholder: mornings belong to the medina; afternoons to the shade.",
+      "Illustrative placeholder: forty minutes, one courtyard, no itinerary.",
+    ],
+    sources: [{ label: "Illustrative source", url: "https://example.com/marrakech" }],
   },
   {
     slug: "rabat",
@@ -28,6 +36,11 @@ export const cities: City[] = [
     status: "in-production",
     coordinates: { lat: 34.02, lon: -6.84 },
     timezone: "Africa/Casablanca",
+    overview: [
+      "Illustrative placeholder: Rabat is filming now — courtyards, ocean light, and the patience of a capital that never performs.",
+    ],
+    practicalInfo: ["Illustrative placeholder: the crew films at golden hour or not at all."],
+    sources: [{ label: "Illustrative source", url: "https://example.com/rabat" }],
   },
   {
     slug: "dakar",
@@ -40,6 +53,14 @@ export const cities: City[] = [
     status: "now-showing",
     coordinates: { lat: 14.69, lon: -17.44 },
     timezone: "Africa/Dakar",
+    overview: [
+      "Illustrative placeholder: Dakar is where the series began — harbour steps at dawn, forty minutes, one question.",
+    ],
+    practicalInfo: [
+      "Illustrative placeholder: start at the harbour before the heat.",
+      "Illustrative placeholder: Wolof greetings first; cameras second.",
+    ],
+    sources: [{ label: "Illustrative source", url: "https://example.com/dakar" }],
   },
   {
     slug: "london",
@@ -53,6 +74,11 @@ export const cities: City[] = [
     coordinates: { lat: 51.5, lon: -0.12 },
     timezone: "Europe/London",
     premiereAt: "2026-12-19T12:00:00Z",
+    overview: [
+      "Illustrative placeholder: London premieres soon — forty villages, one coat, countless doorsteps.",
+    ],
+    practicalInfo: ["Illustrative placeholder: pick one village per visit. Forty visits, forty films."],
+    sources: [{ label: "Illustrative source", url: "https://example.com/london" }],
   },
 ];
 
@@ -176,6 +202,10 @@ export const stories: Story[] = [
     ],
     publishedAt: "2026-01-15",
     readingMinutes: 8,
+    credits: [
+      { role: "Direction & camera", name: "THE 40 field unit" },
+      { role: "Edit", name: "THE 40 studio" },
+    ],
   },
   {
     slug: "the-dyers-patience",
@@ -233,6 +263,10 @@ export const stories: Story[] = [
     ],
     publishedAt: "2026-02-12",
     readingMinutes: 6,
+    credits: [
+      { role: "Direction & camera", name: "THE 40 field unit" },
+      { role: "Sound", name: "THE 40 studio" },
+    ],
   },
 ];
 

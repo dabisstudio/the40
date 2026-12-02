@@ -11,7 +11,10 @@ import { StampButton } from "@/components/passport/StampButton";
 import { ReadingProgress } from "@/components/journey/ReadingProgress";
 import { storyOgImage } from "@/lib/social/paths";
 import { teaserFor } from "@/lib/social/teaser";
+import { relatedStories, topicSlug } from "@/lib/related";
+import { LessonQuiz } from "@/components/stories/LessonQuiz";
 import {
+  getCities,
   getStories,
   getStory,
   getPerson,
@@ -62,11 +65,14 @@ export default async function StoryDetailPage({ params }: Props) {
   const story = await getStory(slug);
   if (!story) notFound();
 
-  const [person, city, next] = await Promise.all([
+  const [person, city, next, stories, cities] = await Promise.all([
     getPerson(story.personSlug),
     getCity(story.citySlug),
     getNextStory(story.slug),
+    getStories(),
+    getCities(),
   ]);
+  const related = relatedStories(stories, story);
   const shareUrl = `https://the40.cc/stories/${story.slug}`;
   const teaser = teaserFor(story.slug);
 
@@ -120,6 +126,11 @@ export default async function StoryDetailPage({ params }: Props) {
           </Eyebrow>
           <h1>{story.title}</h1>
           <p className="story-standfirst">{story.standfirst}</p>
+          {person ? (
+            <p className="story-byline">
+              Featuring {person.name} · {person.role}
+            </p>
+          ) : null}
           <p className="story-meta">
             {new Date(story.publishedAt).toLocaleDateString("en-GB", {
               day: "numeric",
@@ -205,6 +216,16 @@ export default async function StoryDetailPage({ params }: Props) {
             </li>
           ))}
         </ol>
+        {story.credits && story.credits.length > 0 ? (
+          <dl className="credits">
+            {story.credits.map((c) => (
+              <div key={`${c.role}-${c.name}`}>
+                <dt>{c.role}</dt>
+                <dd>{c.name}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
         {city ? (
           <div className="episode-more">
             <StampButton
@@ -240,7 +261,7 @@ export default async function StoryDetailPage({ params }: Props) {
         <h2>What this story teaches</h2>
         <ol>
           {story.lessons.map((lesson, i) => (
-            <li key={lesson.title}>
+            <li key={lesson.title} id={`topic-${topicSlug(lesson.title)}`}>
               <span className="lesson-index" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
@@ -252,6 +273,13 @@ export default async function StoryDetailPage({ params }: Props) {
           ))}
         </ol>
       </section>
+
+      <LessonQuiz
+        storySlug={story.slug}
+        lessons={story.lessons.map((l) => l.title)}
+        cities={cities.map((c) => ({ slug: c.slug, name: c.name }))}
+        correctSlug={story.citySlug}
+      />
 
       {/* (f) Questions incl. signature */}
       <section className="questions" aria-label="Questions to sit with">
@@ -294,12 +322,33 @@ export default async function StoryDetailPage({ params }: Props) {
           ) : null}
         </div>
 
-        <Link className="next-story" href={`/stories/${next.slug}`}>
-          <span className="next-kicker">
-            Next story · {next.number} <ArrowRight size={14} />
-          </span>
-          <span className="next-title">{next.title}</span>
-        </Link>
+        {related.length > 0 ? (
+          <div id="related">
+            {related.map(({ story: r, topics }) => {
+              const topic = topics[0] ?? "";
+              if (!topic) return null;
+              return (
+                <Link
+                  key={r.slug}
+                  className="next-story"
+                  href={`/stories/${r.slug}#topic-${topicSlug(topic)}`}
+                >
+                  <span className="next-kicker">
+                    More on {topic} · Story {r.number} <ArrowRight size={14} />
+                  </span>
+                  <span className="next-title">{r.title}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <Link className="next-story" href={`/stories/${next.slug}`}>
+            <span className="next-kicker">
+              Next story · {next.number} <ArrowRight size={14} />
+            </span>
+            <span className="next-title">{next.title}</span>
+          </Link>
+        )}
 
         <div className="share-row">
           <span>Share this story</span>

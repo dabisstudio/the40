@@ -1,8 +1,10 @@
 import { mutationGeneric as mutation, queryGeneric as query } from "convex/server";
 import { v } from "convex/values";
+import { isPublicRow } from "../lib/visibility";
 
-// Shared wall: live answers, newest first. Posting auto-publishes;
-// moderation flips status to "hidden" (dashboard or a future admin UI).
+// Shared wall: live + public answers, newest first. Posting auto-publishes;
+// moderation flips status to "hidden" (dashboard or a future admin UI) and
+// non-public visibility always stays off public surfaces.
 export const list = query({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
@@ -11,8 +13,11 @@ export const list = query({
       .query("wallAnswers")
       .withIndex("by_status_time", (q) => q.eq("status", "live"))
       .order("desc")
-      .take(limit);
-    return rows.map((r) => ({ id: r._id, name: r.name, text: r.text, at: r.createdAt }));
+      .collect();
+    return rows
+      .filter(isPublicRow)
+      .slice(0, limit)
+      .map((r) => ({ id: r._id, name: r.name, text: r.text, at: r.createdAt }));
   },
 });
 
@@ -23,7 +28,7 @@ export const count = query({
       .query("wallAnswers")
       .withIndex("by_status_time", (q) => q.eq("status", "live"))
       .collect();
-    return { count: rows.length };
+    return { count: rows.filter(isPublicRow).length };
   },
 });
 

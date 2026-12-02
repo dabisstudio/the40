@@ -1,8 +1,9 @@
 import { mutationGeneric as mutation, queryGeneric as query } from "convex/server";
 import { v } from "convex/values";
+import { isPublicRow } from "../lib/visibility";
 
 // Fan card gallery: PNGs in file storage + captions. Same moderation
-// model as the wall (status flip to "hidden").
+// model as the wall (status flip to "hidden"), plus visibility tiers.
 export const generateUploadUrl = mutation({
   args: {},
   handler: async (ctx) => {
@@ -41,9 +42,9 @@ export const gallery = query({
       .query("fanCards")
       .withIndex("by_status_time", (q) => q.eq("status", "live"))
       .order("desc")
-      .take(limit);
+      .collect();
     const items = [];
-    for (const r of rows) {
+    for (const r of rows.filter(isPublicRow).slice(0, limit)) {
       const url = await ctx.storage.getUrl(r.storageId);
       if (!url) continue;
       items.push({ id: r._id, url, name: r.name, city: r.city, answer: r.answer, at: r.createdAt });

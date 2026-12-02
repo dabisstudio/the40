@@ -147,18 +147,26 @@ export interface NextCity {
   status: string;
   tagline: string;
   image: string;
-  mode: "continue" | "premiere" | "complete";
+  mode: "continue" | "premiere" | "complete" | "watchlist";
 }
 
 /**
- * What to show next: lowest-numbered showing city without a stamp, else
- * the next premiere on the horizon, else the completed state.
+ * What to show next: lowest-numbered wanted + showing city, else the
+ * lowest-numbered showing city without a stamp, else the next premiere
+ * on the horizon, else the completed state (null).
  */
 export function nextCity(
   cities: Array<{ slug: string; name: string; number: string; status: string; tagline: string; image: string }>,
   stampedSlugs: ReadonlySet<string>,
+  wantSlugs?: ReadonlySet<string>,
 ): NextCity | null {
   const ordered = [...cities].sort((a, b) => a.number.localeCompare(b.number));
+  if (wantSlugs && wantSlugs.size > 0) {
+    const wanted = ordered.find(
+      (c) => c.status === "now-showing" && wantSlugs.has(c.slug) && !stampedSlugs.has(c.slug),
+    );
+    if (wanted) return { ...wanted, mode: "watchlist" };
+  }
   const nextUp = ordered.find((c) => c.status === "now-showing" && !stampedSlugs.has(c.slug));
   if (nextUp) return { ...nextUp, mode: "continue" };
   const horizon = ordered.find((c) => !stampedSlugs.has(c.slug));

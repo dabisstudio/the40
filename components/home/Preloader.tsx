@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRhythm } from "../motion/RhythmContext";
 
 const SEEN_KEY = "the40-intro-seen";
@@ -16,6 +16,7 @@ export function Preloader({ filmed }: { filmed: number }) {
   // 0..2 countdown, 3 = picture start, 4 = gone
   const [beat, setBeat] = useState(0);
   const [progress, setProgress] = useState(0);
+  const skipRef = useRef(() => {});
 
   useEffect(() => {
     setMounted(true);
@@ -64,6 +65,15 @@ export function Preloader({ filmed }: { filmed: number }) {
     };
   }, [mounted, reduced]);
 
+  useEffect(() => {
+    if (!mounted || reduced || beat === 4) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") skipRef.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mounted, reduced, beat]);
+
   if (!mounted || reduced || beat === 4) return null;
   const shown = Math.round(progress * filmed);
 
@@ -76,6 +86,7 @@ export function Preloader({ filmed }: { filmed: number }) {
     document.body.style.overflow = "";
     setBeat(4);
   };
+  skipRef.current = skip;
 
   return (
     <div className="intro-veil" role="dialog" aria-label="Loading THE 40" onClick={skip}>
@@ -84,7 +95,19 @@ export function Preloader({ filmed }: { filmed: number }) {
       <p className="intro-count">
         {String(shown).padStart(2, "0")}/{40}
       </p>
-      <p className="intro-skip">Click anywhere to skip</p>
+      <p className="intro-skip" aria-hidden="true">
+        Click anywhere to skip
+      </p>
+      <button
+        type="button"
+        className="intro-skip-btn"
+        onClick={(e) => {
+          e.stopPropagation();
+          skip();
+        }}
+      >
+        Skip intro
+      </button>
     </div>
   );
 }

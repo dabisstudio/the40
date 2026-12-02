@@ -17,6 +17,15 @@ export const experiment = defineType({
       validation: (r) => r.required(),
     }),
     defineField({ name: "excerpt", title: "Excerpt", type: "text", rows: 3 }),
+    defineField({ name: "number", title: "Number", type: "string", description: 'e.g. "E01"' }),
+    defineField({ name: "premise", title: "Premise", type: "text", rows: 2 }),
+    defineField({
+      name: "status",
+      title: "Status",
+      type: "string",
+      options: { list: ["ongoing", "complete"], layout: "radio" },
+      initialValue: "ongoing",
+    }),
     defineField({ name: "story", title: "Related story", type: "reference", to: [{ type: "story" }] }),
     defineField({ name: "city", title: "Related city", type: "reference", to: [{ type: "city" }] }),
     defineField({

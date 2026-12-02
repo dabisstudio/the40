@@ -28,7 +28,8 @@ const storyProjection = /* groq */ `
   questions[] { text, signature },
   "publishedAt": coalesce(publishedAt, _createdAt),
   readingMinutes,
-  featured
+  featured,
+  credits[] { role, name }
 `;
 
 export const storiesQuery = groq`
@@ -75,32 +76,73 @@ export const personBySlugQuery = groq`
   }
 `;
 
+const cityProjection = /* groq */ `
+  "slug": slug.current,
+  name,
+  country,
+  number,
+  "image": image.asset->url,
+  tagline,
+  status,
+  "coordinates": coordinates { "lat": lat, "lon": lng },
+  timezone,
+  premiereAt,
+  "overview": overview[].children[].text,
+  practicalInfo,
+  sources[] { label, url }
+`;
+
 export const citiesQuery = groq`
   *[_type == "city"] | order(number asc) {
-    "slug": slug.current,
-    name,
-    country,
-    number,
-    "image": image.asset->url,
-    tagline,
-    status,
-    "coordinates": coordinates { "lat": lat, "lon": lng },
-    timezone,
-    premiereAt
+    ${cityProjection}
   }
 `;
 
 export const cityBySlugQuery = groq`
   *[_type == "city" && slug.current == $slug][0] {
-    "slug": slug.current,
-    name,
-    country,
-    number,
-    "image": image.asset->url,
-    tagline,
-    status,
-    "coordinates": coordinates { "lat": lat, "lon": lng },
-    timezone,
-    premiereAt
+    ${cityProjection}
+  }
+`;
+
+const journalProjection = /* groq */ `
+  "slug": slug.current,
+  title,
+  standfirst,
+  "cover": cover.asset->url,
+  "publishedAt": coalesce(publishedAt, _createdAt),
+  readingMinutes,
+  "body": body[].children[].text
+`;
+
+export const journalPostsQuery = groq`
+  *[_type == "journalPost"] | order(coalesce(publishedAt, _createdAt) desc) {
+    ${journalProjection}
+  }
+`;
+
+export const journalPostBySlugQuery = groq`
+  *[_type == "journalPost" && slug.current == $slug][0] {
+    ${journalProjection}
+  }
+`;
+
+const experimentProjection = /* groq */ `
+  "slug": slug.current,
+  number,
+  title,
+  "premise": coalesce(premise, excerpt),
+  "body": body[].children[].text,
+  "status": coalesce(status, "ongoing")
+`;
+
+export const experimentsQuery = groq`
+  *[_type == "experiment"] | order(coalesce(publishedAt, _createdAt) asc) {
+    ${experimentProjection}
+  }
+`;
+
+export const experimentBySlugQuery = groq`
+  *[_type == "experiment" && slug.current == $slug][0] {
+    ${experimentProjection}
   }
 `;

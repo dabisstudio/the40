@@ -17,6 +17,17 @@ export interface City {
   timezone: string;
   /** Premiere moment ISO, e.g. "2026-12-19T12:00:00Z". Drives the living countdown. */
   premiereAt?: string;
+  /** About narrative paragraphs (Sanity overview blocks, flattened). */
+  overview?: string[];
+  /** Practical tips ("know before you go"). */
+  practicalInfo?: string[];
+  /** Source links with labels. */
+  sources?: CitySource[];
+}
+
+export interface CitySource {
+  label: string;
+  url: string;
 }
 
 export interface Person {
@@ -80,11 +91,18 @@ export interface Experiment {
   status: "ongoing" | "complete";
 }
 
+export interface Credit {
+  role: string;
+  name: string;
+}
+
 export interface Story {
   slug: string;
   number: string; // e.g. "001"
   title: string;
   standfirst: string;
+  /** Film credits (role + name), rendered under the player. */
+  credits?: Credit[];
   /** Optional on-image social hook (<=7 words). Falls back to title/standfirst. */
   socialHook?: string;
   /** Optional hook minute mark, e.g. "22:30". Falls back to a mid-film chapter. */

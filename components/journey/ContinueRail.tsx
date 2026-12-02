@@ -51,7 +51,8 @@ export function ContinueRail({ cities, stories }: { cities: RailCity[]; stories:
   if (!passport || !visits) return null;
 
   const stamped = new Set(Object.keys(passport.stamps));
-  const next = nextCity(cities, stamped);
+  const wanted = new Set(Object.keys(passport.want));
+  const next = nextCity(cities, stamped, wanted);
   const resume = resumeCandidate(visits);
   const resumeStory = resume ? stories.find((s) => s.slug === resume.slug) : undefined;
   const count = stampCount(passport);
@@ -73,14 +74,14 @@ export function ContinueRail({ cities, stories }: { cities: RailCity[]; stories:
       )}
       <div className="continue-cards">
         {next ? (
-          <Link className="continue-card next" href={next.mode === "continue" ? `/cities/${next.slug}` : `/cities/${next.slug}`}>
-            <span className="continue-kicker">{next.mode === "continue" ? "Up next" : "On the horizon"}</span>
+          <Link className="continue-card next" href={`/cities/${next.slug}`}>
+            <span className="continue-kicker">{next.mode === "watchlist" ? "From your list" : next.mode === "continue" ? "Up next" : "On the horizon"}</span>
             <span className="continue-city">
               <span className="continue-num">{next.number}</span>
               <span className="continue-name">{next.name}</span>
             </span>
             <span className="continue-tag">{next.tagline}</span>
-            <span className="continue-cta">{next.mode === "continue" ? "Visit the city →" : "See what's coming →"}</span>
+            <span className="continue-cta">{next.mode === "premiere" ? "See what's coming →" : "Visit the city →"}</span>
           </Link>
         ) : (
           <Link className="continue-card next" href="/recap">

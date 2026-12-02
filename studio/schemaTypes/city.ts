@@ -53,6 +53,27 @@ export const city = defineType({
     }),
     defineField({ name: "overview", title: "Overview", type: "array", of: [{ type: "block" }] }),
     defineField({
+      name: "practicalInfo",
+      title: "Know before you go",
+      type: "array",
+      of: [{ type: "string" }],
+      description: "Short practical tips shown on the city page.",
+    }),
+    defineField({
+      name: "sources",
+      title: "Sources",
+      type: "array",
+      of: [
+        {
+          type: "object",
+          fields: [
+            defineField({ name: "label", title: "Label", type: "string" }),
+            defineField({ name: "url", title: "URL", type: "url" }),
+          ],
+        },
+      ],
+    }),
+    defineField({
       name: "seo",
       title: "SEO",
       type: "object",

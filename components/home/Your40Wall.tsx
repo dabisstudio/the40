@@ -154,6 +154,7 @@ export function Your40Wall() {
             Make a share card →
           </Link>
         </p>
+        <p className="wall-chrono">Newest first — no ranking, no likes, no feed.</p>
       </div>
       <form className="wall-form" onSubmit={submit}>
         <label>
