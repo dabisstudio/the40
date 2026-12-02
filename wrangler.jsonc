@@ -5,6 +5,7 @@
   // See CLOUDFLARE.md for the full env routing table.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "the40",
+  "main": ".open-next/worker.js",
   "compatibility_date": "2025-01-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {

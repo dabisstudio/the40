@@ -63,7 +63,7 @@ export async function FeaturedStory() {
           View all stories <ArrowRight size={13} />
         </Link>
       </div>
-      <Link className="duration-play" href={href} aria-label="Play featured story">
+      <Link className="duration-play" href={href} aria-label={`Play featured story, ${story.episode.duration}`}>
         <Play size={18} fill="currentColor" />
         <span>{story.episode.duration}</span>
       </Link>

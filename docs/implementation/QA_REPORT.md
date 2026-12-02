@@ -99,3 +99,36 @@ after its gates passed: `tsc`, `eslint`, the relevant proof harness, and
   should be smoke-checked in Studio preview + production render.
 - Wall `list`/`count` now `collect()` before filtering (correctness over
   index-take); revisit with a status+visibility compound approach past ~10k rows.
+
+## Production readiness (2026-12-02)
+
+- **Route crawl** (`next start`): 31/31 routes correct (200s + 404s on bad
+  slugs); increment markers (rails, chips, quiz, breadcrumbs, trust sections)
+  present in served HTML.
+- **Headless Chrome QA**: 12/12 pages load, 0 console errors (fixed a missing
+  favicon — new `app/icon.svg` + `apple-icon.png`), 4/4 flows pass
+  (stamp/want persistence, quiz reveal, palette open, chip filter + deep link).
+  Screenshots captured for home, city, story, quiz, stamp row, consent,
+  backup, recap gate — consent radio layout bug found and fixed via screenshots.
+- **Axe audit**: 22 → 0 violations across 10 pages. Fixed: progressbar names,
+  contrast (copyright, sealed slots, fan eyebrow/empty, manifesto floor
+  0.4/paper + 0.75/signal), heading order (city cards h3→h2), accessible-name
+  mismatches (wordmark, socials, featured-story duration). Lesson learned:
+  axe wants visible text at the START of the accessible name — verified
+  empirically.
+- **Convex prod**: deployed to `gregarious-mouse-590` (fresh, all indexes);
+  read-only queries OK, wall count 0.
+- **Cloudflare**: deployed to `the40.ajagne01.workers.dev` (version
+  `7fed543a`). Secrets set: `CONVEX_URL` (prod), `SANITY_PREVIEW_SECRET`,
+  `REVALIDATE_SECRET`. Fixed two launch blockers: missing `main` in
+  `wrangler.jsonc`, and `node:https` in API routes (webpack alias to the
+  fetch-based Convex client; `runtime="edge"` is rejected by OpenNext).
+- **Live API proof**: wall GET 200 (empty), newsletter POST 200 with
+  `duplicate:false` → `duplicate:true` on re-post (Worker→prod-Convex writes
+  proven), presence POST 200. One clearly-labelled prod test row:
+  `launch-verify@example.com` (remove via dashboard when convenient).
+- **Deferred (not launch-blocking)**: Resend/Stream/R2 keys all unset —
+  verified zero code references to Stream/R2, and the only Resend path
+  (`premieres:tick`) fails closed. Set keys + `SANITY_WRITE_TOKEN` when
+  premiere emails / Phase 2 media ship. Custom domain `the40.cc` not yet
+  attached (dashboard step).

@@ -19,6 +19,24 @@ First deploy: `npx wrangler login`, then `npm run deploy`.
 Custom domain (`the40.cc`): Cloudflare dashboard → Workers & Pages →
 `the40` → Settings → Domains & Routes → Add Custom Domain.
 
+## Launch gotchas (learned 2026-12-02)
+
+- `wrangler.jsonc` MUST set `"main": ".open-next/worker.js"` — without it,
+  deploy fails with "Cannot use assets with a binding in an assets-only
+  Worker".
+- NEVER add `export const runtime = "edge"` to API routes: OpenNext rejects
+  edge routes at build time ("must be defined in a separate function").
+  Workerd compat for the Convex client comes from the `convex/browser`
+  webpack alias in `next.config.ts` (forces the fetch-based build; the Node
+  flavor imports `node:https`, which Workers don't provide → API 500s).
+  After any convex upgrade, re-check `.open-next/worker.js` for `node:https`.
+- CLI prod builds MUST override the site URL — local `.env` has
+  `NEXT_PUBLIC_SITE_URL=http://localhost:3000`, which would bake localhost
+  into canonical URLs/sitemap/OG:
+  `NEXT_PUBLIC_SITE_URL=https://the40.cc npm run deploy`.
+- `npx convex deploy` needs an interactive TTY to confirm the prod push
+  (piped stdin is rejected); answer `y` at the prompt.
+
 ## Where each variable lives
 
 | Variable | Local | Cloudflare |

@@ -48,7 +48,7 @@ button,input{font:inherit}
 /* ---- Join / newsletter ---- */
 .join{min-height:260px;background-size:cover;background-position:center 60%;padding:50px 5.2%;display:grid;grid-template-columns:1fr 1.1fr .7fr;gap:30px;align-items:center}.join-copy .eyebrow{margin-bottom:14px}.join h2{font-family:var(--font-serif), "Playfair Display",Georgia,serif;font-weight:500;font-size:38px;margin:0 0 7px}.join-copy>p:last-child{font-size:11px;color:#dedbd3;margin:0}.subscribe{display:flex;border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:4px;max-width:430px}.subscribe input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:white;padding:0 16px;font-size:11px}.subscribe input::placeholder{color:#e0ded7}.subscribe button{border:0;border-radius:99px;background:var(--paper);color:var(--ink);padding:12px 17px;display:flex;gap:10px;align-items:center;font-size:10px;font-weight:700;white-space:nowrap}.subscribe button:disabled{opacity:.6;cursor:wait}.form-note{font-size:11px;line-height:1.5;margin:12px 0 0;max-width:430px}.form-note.success{color:#cfd8c2}.form-note.error{color:#e8a090}.signature{font-family:var(--font-serif), "Playfair Display",Georgia,serif;font-style:italic;font-size:28px;line-height:1.1;transform:rotate(-7deg);justify-self:end}
 /* ---- Footer ---- */
-.footer{padding:30px 5.2% 18px;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:20px;background:#090a0a}.footer-mark span{font-size:23px}.footer-mark b{font-size:31px}.footer-mark i{font-size:9px}.footer-links,.social-links{display:flex;justify-content:center;gap:24px;font-size:10px;color:#d0cec6}.social-links{justify-content:flex-end;gap:14px;font-size:9px}.copyright{grid-column:1/-1;border-top:1px solid var(--line);padding-top:15px;margin:5px 0 0;color:#77776f;font-size:9px}
+.footer{padding:30px 5.2% 18px;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:20px;background:#090a0a}.footer-mark span{font-size:23px}.footer-mark b{font-size:31px}.footer-mark i{font-size:9px}.footer-links,.social-links{display:flex;justify-content:center;gap:24px;font-size:10px;color:#d0cec6}.social-links{justify-content:flex-end;gap:14px;font-size:9px}.copyright{grid-column:1/-1;border-top:1px solid var(--line);padding-top:15px;margin:5px 0 0;color:#99998f;font-size:9px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* ---- Mobile nav + search overlays (client, Phase 2) ---- */
 .mobile-nav{position:fixed;inset:0;z-index:40;background:rgba(9,10,10,.98);display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:96px 8% 40px;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .25s ease,transform .25s ease,visibility .25s}
@@ -138,7 +138,8 @@ button,input{font:inherit}
 @media(max-width:900px){.gen-grid{grid-template-columns:1fr}.gen-preview{position:static}}
 /* ---- Fan gallery ---- */
 .fan-wrap{padding-top:0}
-.fan-wrap .eyebrow{margin-bottom:24px}
+.fan-wrap .eyebrow{margin-bottom:24px;color:#c9c7bd}
+.fan-wrap .wall-empty{color:#c9c7bd}
 .fan-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .fan-card{border:1px solid var(--line);background:#141616;overflow:hidden}
 .fan-card img{width:100%;height:auto;display:block;aspect-ratio:4/5;object-fit:cover}
@@ -157,7 +158,8 @@ button,input{font:inherit}
 .passport-warn{border:1px solid #e8a090;color:#e8a090;font-size:12px;padding:12px 16px;margin:0;max-width:560px}
 .passport-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .passport-slot{border:1px solid var(--line);background:#141616;padding:22px 20px 18px;display:flex;flex-direction:column;gap:5px;min-height:230px}
-.passport-slot.sealed{opacity:.42;background:transparent}
+.passport-slot.sealed{opacity:.55;background:transparent}
+.passport-slot.sealed .slot-num{color:#dedbd3}
 .passport-slot.stamped{border-color:rgba(228,87,46,.65)}
 .slot-num{font-family:var(--font-mono),"Space Mono",monospace;font-size:12px;letter-spacing:.14em;color:#99998f}
 .slot-name{font-family:var(--font-serif),"Playfair Display",Georgia,serif;font-size:26px;letter-spacing:-.02em}
@@ -265,6 +267,7 @@ button.chip[aria-pressed="true"]{background:var(--paper);color:var(--ink);border
 .consent-group legend{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c1bfb6;padding:0 8px}
 .api-form label.consent-option,.api-form label.consent-check{display:flex;gap:12px;align-items:flex-start;font-size:13px;font-weight:400;letter-spacing:normal;text-transform:none;color:#dedbd3;cursor:pointer}
 .consent-option input,.consent-check input{margin-top:3px;accent-color:var(--paper)}
+.api-form input[type="radio"],.api-form input[type="checkbox"]{width:auto;min-width:16px;padding:0;background:none;border:0;flex:none}
 .consent-check{border:1px solid var(--line);padding:16px 18px;margin:0 0 20px}
 .passport-backup{border:1px solid var(--line);background:#141616;padding:24px;max-width:560px;margin-top:36px}
 .passport-backup h2{font-size:18px;margin:0 0 8px}
@@ -347,6 +350,7 @@ button.chip[aria-pressed="true"]{background:var(--paper);color:var(--ink);border
 .explore-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 30px}
 .explore-card{border:1px solid var(--line);padding:26px;background:#141616}
 .explore-card h3{font-family:var(--font-serif), "Playfair Display",Georgia,serif;font-weight:500;font-size:28px;margin:0 0 6px}
+.explore-card h2{font-family:var(--font-serif), "Playfair Display",Georgia,serif;font-weight:500;font-size:28px;margin:0 0 6px}
 .explore-card p:last-child{font-size:12px;color:#c9c7bd;margin:0}
 .next-story{display:block;border:1px solid rgba(242,240,233,.45);padding:28px;margin:0 0 28px;transition:background .2s}
 .next-story:hover{background:#141616}

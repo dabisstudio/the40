@@ -28,11 +28,11 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
   return (
     <>
       <header className={tone === "light" ? "site-header light" : "site-header"}>
-        <Link className="wordmark" href="/" aria-label="THE 40 home">
+        <Link className="wordmark" href="/">
           <span>
             THE <b>40</b>
           </span>
-          <i>
+          <i aria-hidden="true">
             A 40MinFit
             <br />
             Original

@@ -15,13 +15,16 @@ const LINES = [
 function Word({
   progress,
   range,
+  floor,
   children,
 }: {
   progress: MotionValue<number>;
   range: [number, number];
+  /** Resting opacity — must keep ≥3:1 contrast (paper 0.4, signal 0.75). */
+  floor: number;
   children: string;
 }) {
-  const opacity = useTransform(progress, range, [0.13, 1]);
+  const opacity = useTransform(progress, range, [floor, 1]);
   return <motion.span style={{ opacity }}>{children}</motion.span>;
 }
 
@@ -61,10 +64,11 @@ export function ManifestoScrub() {
                     i / totalWords,
                     Math.min(1, (i + 1.5) / totalWords),
                   ];
+                  const floor = li === LINES.length - 1 ? 0.75 : 0.4;
                   return reduced ? (
                     <span key={wi}>{w} </span>
                   ) : (
-                    <Word key={wi} progress={scrollYProgress} range={range}>
+                    <Word key={wi} progress={scrollYProgress} range={range} floor={floor}>
                       {`${w} `}
                     </Word>
                   );

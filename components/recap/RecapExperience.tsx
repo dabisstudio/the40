@@ -253,6 +253,7 @@ export function RecapExperience({
         <div
           className="passport-bar"
           role="progressbar"
+          aria-label="Season completion"
           aria-valuenow={stats.count}
           aria-valuemin={0}
           aria-valuemax={40}

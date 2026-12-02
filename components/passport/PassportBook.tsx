@@ -214,7 +214,7 @@ export function PassportBook({ cities, stories }: { cities: CityLite[]; stories:
           <span>/40</span>
         </p>
         <p className="passport-rank">{rank}</p>
-        <div className="passport-bar" role="progressbar" aria-valuenow={count} aria-valuemin={0} aria-valuemax={40}>
+        <div className="passport-bar" role="progressbar" aria-label="Atlas completion" aria-valuenow={count} aria-valuemin={0} aria-valuemax={40}>
           <span style={{ width: `${pct}%` }} />
         </div>
         <p className="passport-pct">

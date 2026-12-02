@@ -148,7 +148,7 @@ export default async function CityDetailPage({ params }: Props) {
               {cityPeople.map((p) => (
                 <Link key={p.slug} className="explore-card" href={`/people/${p.slug}`}>
                   <p className="story-number">{p.role.toUpperCase()}</p>
-                  <h3>{p.name}</h3>
+                  <h2>{p.name}</h2>
                   <p>{p.intro}</p>
                 </Link>
               ))}

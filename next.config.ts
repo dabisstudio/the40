@@ -1,3 +1,4 @@
+import path from "path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -17,6 +18,20 @@ const nextConfig: NextConfig = {
         hostname: "*.convex.cloud",
       },
     ],
+  },
+  webpack: (config) => {
+    // Force the fetch-based Convex browser client everywhere. Without this,
+    // server bundles resolve convex/browser to its Node flavor, which imports
+    // node:https — unavailable in Cloudflare Workers (API routes 500).
+    // Pinned to convex's dist layout; re-check on major convex upgrades.
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      "convex/browser": path.join(
+        process.cwd(),
+        "node_modules/convex/dist/esm/browser/index.js",
+      ),
+    };
+    return config;
   },
 };
 
