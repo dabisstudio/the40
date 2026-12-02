@@ -19,7 +19,9 @@
     "social:proof": "npm run social:proof-bundle && node .social-cache/social-proof.mjs",
     "social:proof-bundle": "esbuild scripts/social-proof.ts --bundle --platform=node --format=esm --packages=external --outfile=.social-cache/social-proof.mjs --log-level=warning",
     "social:proof:api": "npm run social:proof:api-bundle && node .social-cache/social-api-proof.cjs",
-    "social:proof:api-bundle": "esbuild scripts/social-api-proof.ts --bundle --platform=node --format=cjs --external:convex --external:convex/server --external:convex/values --external:convex/browser --outfile=.social-cache/social-api-proof.cjs --log-level=warning"
+    "social:proof:api-bundle": "esbuild scripts/social-api-proof.ts --bundle --platform=node --format=cjs --external:convex --external:convex/server --external:convex/values --external:convex/browser --outfile=.social-cache/social-api-proof.cjs --log-level=warning",
+    "email:sigs": "npm run email:sigs-bundle && node .social-cache/email-signature.mjs",
+    "email:sigs-bundle": "esbuild scripts/email-signature.ts --bundle --platform=node --format=esm --jsx=automatic --packages=external --outfile=.social-cache/email-signature.mjs --log-level=warning"
   },
   "dependencies": {
     "convex": "^1.49.0",
