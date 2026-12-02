@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageShareMeta } from "@/lib/social/paths";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PageHero } from "@/components/ui/PageHero";
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   title: "Passport",
   description:
     "Your THE 40 passport — stamp every city as its story premieres and carry 40 proof marks home.",
+  ...pageShareMeta("passport", "THE 40 — Passport"),
 };
 
 export default async function PassportPage() {

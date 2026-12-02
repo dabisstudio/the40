@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageShareMeta } from "@/lib/social/paths";
 import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -10,6 +11,7 @@ import { getPerson } from "@/lib/content";
 export const metadata: Metadata = {
   title: "About",
   description: "The mission of THE 40 and its host, Alieu Jagne — a 40MinFit Original.",
+  ...pageShareMeta("about", "THE 40 — About"),
 };
 
 export default async function AboutPage() {

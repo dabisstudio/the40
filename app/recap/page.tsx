@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageShareMeta } from "@/lib/social/paths";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PageHero } from "@/components/ui/PageHero";
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   title: "Season recap",
   description:
     "Your season in 40 — stamps, minutes, rank, and your own answer, told back to you.",
+  ...pageShareMeta("recap", "THE 40 — Season recap"),
 };
 
 export default async function RecapPage() {

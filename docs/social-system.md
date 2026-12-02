@@ -113,6 +113,29 @@ dated countdown renders. Missing referenced art warns with the exact
 regen command. Story pages automatically play the teaser in the episode
 player when `public/social/teaser/manifest.json` lists the story.
 
+## OG image systems (1200×630, universal)
+
+Three verticals, one shared token set. Every card is 1200×630 (1.91:1) —
+safe on Facebook, LinkedIn, X, WhatsApp, iMessage, Telegram, Discord, Slack.
+Render: `npm run social:build -- --templates=ogs,ogp,ogc,oge --crops=og`.
+
+- **System 1 — Story Cinematic (`ogs`, per story).** Full-bleed film still
+  under top + bottom scrims; kicker + bug top, giant serif title (2-line
+  clamp), standfirst, receipt (`001/040 · DAKAR · 40 MIN`). Kicker runs in
+  paper (not muted) so it survives bright stills. Default OG for
+  `/stories/[slug]` via `storyOgImage()`.
+- **System 2 — Portrait (`ogp` per person, `ogc` per city; one layout).**
+  Face/place left 44% full-height with a scrim fade; name block right:
+  kicker (`GUEST 03/40`, `CITY 03 — SENEGAL`), serif name, italic role /
+  country, quoted answer or tagline, receipt footer. Defaults for
+  `/people/[slug]` (`personOgImage()`) and `/cities/[slug]`
+  (`cityOgImage()`).
+- **System 3 — Editorial (`oge`, per catalog page).** Typographic, no photos:
+  kicker + bug, giant serif title, standfirst, receipt, faint oversized
+  `40` anchoring the right edge. Covers home + 11 index/utility pages
+  (`PAGE_CARDS` in `lib/social/pages.ts`); wired via `pageShareMeta(key)`
+  and the layout default (`oge-home`).
+
 ## Tokens (Figma styles mirror these names)
 
 Colors: `Ink #101111` · `Paper #f2f0e9` · `Signal #e4572e` (one accent per

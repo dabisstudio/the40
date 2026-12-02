@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageShareMeta } from "@/lib/social/paths";
 import { Suspense } from "react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   title: "Your 40",
   description:
     "Answer the signature question — what is worth your 40? — and mint your own THE 40 card to share.",
+  ...pageShareMeta("your-40", "THE 40 — Your 40"),
 };
 
 export default function Your40Page() {

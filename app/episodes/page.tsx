@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageShareMeta } from "@/lib/social/paths";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -10,6 +11,7 @@ import { getCities, getStories } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Episodes",
   description: "Every forty-minute film from THE 40 — one episode, one city, one person.",
+  ...pageShareMeta("episodes", "THE 40 — Episodes"),
 };
 
 export default async function EpisodesIndexPage() {

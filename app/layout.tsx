@@ -5,6 +5,7 @@ import "./atlas.css";
 import { CommandPalette } from "@/components/search/CommandPalette";
 import { getCities, getPeople, getStories } from "@/lib/content";
 import { buildSearchIndex } from "@/lib/search";
+import { pageOgImage } from "@/lib/social/paths";
 
 // Display serif (Fraunces) + evidence mono (Space Mono) self-hosted.
 // Body grotesque (Satoshi) loads via Fontshare below with a system fallback
@@ -39,11 +40,13 @@ export const metadata: Metadata = {
     siteName: "THE 40",
     title: "THE 40 — 40 Cities. 40 People. 40 Stories. 40 Lessons.",
     description: "An exploration of people, places, movement and the experiences that make us human.",
+    images: [{ url: pageOgImage("home"), width: 1200, height: 630, alt: "THE 40 — People in Motion" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "THE 40 — 40 Cities. 40 People. 40 Stories. 40 Lessons.",
     description: "An exploration of people, places, movement and the experiences that make us human.",
+    images: [{ url: pageOgImage("home"), width: 1200, height: 630, alt: "THE 40 — People in Motion" }],
   },
 };
 

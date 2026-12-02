@@ -3,7 +3,7 @@
 // by the export script and passed in (never fetched here).
 
 import type { City, Person, Story } from "@/types/content";
-import type { CardData, CardImages, CityData, GuestData, GuestImages } from "./types";
+import type { CardData, CardImages, CityData, GuestData, GuestImages, PortraitData } from "./types";
 
 export function formatCoordinates(lat: number, lon: number): string {
   const la = `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? "N" : "S"}`;
@@ -144,6 +144,36 @@ export function toCityData(
     still,
     daysOut: daysOverride ?? (date ? daysUntil(date) : null),
     launchDate: date,
+  };
+}
+
+/** GuestData → OG System 2 portrait input (person pages). */
+export function guestToPortrait(g: GuestData): PortraitData {
+  const bits = [g.cityName ? g.cityName.toUpperCase() : "", g.minuteMark || ""].filter(Boolean);
+  return {
+    slug: g.slug,
+    kicker: `GUEST ${g.guestNumber}/40`,
+    name: g.name,
+    sub: g.role,
+    body: g.answer,
+    receipt: bits.join(" · "),
+    image: g.portrait,
+    focal: undefined,
+    quote: true,
+  };
+}
+
+/** CityData → OG System 2 portrait input (city pages). */
+export function cityToPortrait(c: CityData): PortraitData {
+  return {
+    slug: c.slug,
+    kicker: `CITY ${c.number}${c.country ? ` — ${c.country.toUpperCase()}` : ""}`,
+    name: c.name,
+    sub: c.country,
+    body: c.tagline,
+    receipt: [c.status, c.coordinates].filter(Boolean).join(" · "),
+    image: c.still,
+    quote: false,
   };
 }
 

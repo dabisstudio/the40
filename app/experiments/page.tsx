@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageShareMeta } from "@/lib/social/paths";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -9,6 +10,7 @@ import { getExperiments } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Experiments",
   description: "Small field experiments from the road — THE 40 testing attention, one city at a time.",
+  ...pageShareMeta("experiments", "THE 40 — Experiments"),
 };
 
 export default async function ExperimentsIndexPage() {

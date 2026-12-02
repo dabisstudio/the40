@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageShareMeta } from "@/lib/social/paths";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -10,6 +11,7 @@ import { getCities } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Cities",
   description: "The forty cities of THE 40 — from Marrakech to London and everywhere the road leads.",
+  ...pageShareMeta("cities", "THE 40 — Cities"),
 };
 
 export default async function CitiesIndexPage() {

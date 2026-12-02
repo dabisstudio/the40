@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageShareMeta } from "@/lib/social/paths";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { PageHero } from "@/components/ui/PageHero";
@@ -8,6 +9,7 @@ import { ContactForm, NominationForm } from "@/components/forms/EnquiryForms";
 export const metadata: Metadata = {
   title: "Participate",
   description: "Nominate someone, become a guest, or partner with THE 40.",
+  ...pageShareMeta("participate", "THE 40 — Participate"),
 };
 
 export default function ParticipatePage() {

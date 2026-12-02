@@ -11,11 +11,12 @@
  *   npm run social:build -- --templates=t01,thumba
  *   npm run social:build -- --guests=yasmine-el-fassi --templates=g1,g3
  *
- * Story templates (t01/t02/t03/thumba/t05/t08/t10) render per story;
- * guest templates (g1/g2/g3/g4/t04) render per person; city templates
- * (t06/t07) render per city. T-09 renders a multi-slide carousel per story.
- * With no filters everything renders; --stories/--guests/--cities restrict
- * their own loop (and skip the other loops unless also filtered).
+ * Story templates (t01/t02/t03/thumba/t05/t08/t10/ogs) render per story;
+ * guest templates (g1/g2/g3/g4/t04/ogp) render per person; city templates
+ * (t06/t07/ogc) render per city; page templates (oge) render per catalog
+ * page. T-09 renders a multi-slide carousel per story.
+ * With no filters everything renders; --stories/--guests/--cities/--pages
+ * restrict their own loop (and skip the other loops unless also filtered).
  * T-07 needs --date=YYYY-MM-DD (countdown target) and --cities to pick cities.
  *
  * Output: public/social/{crop}/{template}-{slug}.png + manifest.json
@@ -25,9 +26,10 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import React, { type ReactElement } from "react";
-import { toCardData, toCityData, toGuestData } from "../lib/social/adapters";
+import { cityToPortrait, guestToPortrait, toCardData, toCityData, toGuestData } from "../lib/social/adapters";
 import { createImageCache } from "../lib/social/images";
-import { cityOgImage, personOgImage, storyOgImage, type SocialTemplate } from "../lib/social/paths";
+import { cityOgImage, pageOgImage, personOgImage, storyOgImage, type SocialTemplate } from "../lib/social/paths";
+import { PAGE_CARDS } from "../lib/social/pages";
 import { loadFonts, renderSvg, svgToPng, writeCardFiles } from "../lib/social/render";
 import { T01NumberDrop } from "../lib/social/templates/T01NumberDrop";
 import { T02GazeTitle } from "../lib/social/templates/T02GazeTitle";
@@ -44,8 +46,11 @@ import { T07Countdown } from "../lib/social/templates/T07Countdown";
 import { T08ProofStrip } from "../lib/social/templates/T08ProofStrip";
 import { T09Slide, buildSlides } from "../lib/social/templates/T09Carousel";
 import { T10AudioWave } from "../lib/social/templates/T10AudioWave";
+import { OGSStoryCinematic } from "../lib/social/templates/OGSStoryCinematic";
+import { OGPortrait } from "../lib/social/templates/OGPortrait";
+import { OGEEditorial } from "../lib/social/templates/OGEEditorial";
 import { CROPS, type CropName } from "../lib/social/tokens";
-import type { CardData, CityData, GuestData } from "../lib/social/types";
+import type { CardData, CityData, GuestData, PageData } from "../lib/social/types";
 import { cities, people, stories } from "../lib/data/sample-content";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -90,7 +95,13 @@ interface CityTemplateDef {
   element: (c: CityData, crop: CropName) => ReactElement;
 }
 
-type TemplateDef = StoryTemplateDef | GuestTemplateDef | CityTemplateDef;
+interface PageTemplateDef {
+  kind: "page";
+  crops: CropName[];
+  element: (p: PageData, crop: CropName) => ReactElement;
+}
+
+type TemplateDef = StoryTemplateDef | GuestTemplateDef | CityTemplateDef | PageTemplateDef;
 
 // T-09 is handled separately (multi-slide carousel per story).
 const TEMPLATES: Partial<Record<SocialTemplate, TemplateDef>> = {
@@ -164,10 +175,30 @@ const TEMPLATES: Partial<Record<SocialTemplate, TemplateDef>> = {
     crops: ["og", "portrait", "story"],
     element: (d, crop) => React.createElement(T10AudioWave, { d, crop, tone: "ink" }),
   },
+  ogs: {
+    kind: "story",
+    crops: ["og"],
+    element: (d, crop) => React.createElement(OGSStoryCinematic, { d, crop, tone: "ink" }),
+  },
+  ogp: {
+    kind: "guest",
+    crops: ["og"],
+    element: (g, crop) => React.createElement(OGPortrait, { d: guestToPortrait(g), crop, tone: "ink" }),
+  },
+  ogc: {
+    kind: "city",
+    crops: ["og"],
+    element: (c, crop) => React.createElement(OGPortrait, { d: cityToPortrait(c), crop, tone: "ink" }),
+  },
+  oge: {
+    kind: "page",
+    crops: ["og"],
+    element: (p, crop) => React.createElement(OGEEditorial, { d: p, crop, tone: "ink" }),
+  },
 };
 
 interface ManifestItem {
-  kind: "story" | "guest" | "city";
+  kind: "story" | "guest" | "city" | "page";
   template: SocialTemplate;
   crop: CropName;
   slug: string;
@@ -186,6 +217,7 @@ async function main(): Promise<void> {
   const onlyStories = listArg("stories");
   const onlyGuests = listArg("guests");
   const onlyCities = listArg("cities");
+  const onlyPages = listArg("pages");
   const onlyTemplates = listArg("templates") as SocialTemplate[] | undefined;
   const launchDate = arg("date");
   let t07Warned = false;
@@ -202,13 +234,19 @@ async function main(): Promise<void> {
     if (!onlyCities || onlyCities.includes("all")) return true;
     return onlyCities.includes(c.slug);
   });
-  const anyFilter = !!onlyStories || !!onlyGuests || !!onlyCities;
+  const pickedPages = PAGE_CARDS.filter((p) => {
+    if (!onlyPages || onlyPages.includes("all")) return true;
+    return onlyPages.includes(p.key);
+  });
+  const anyFilter = !!onlyStories || !!onlyGuests || !!onlyCities || !!onlyPages;
   const runStories = !anyFilter || !!onlyStories;
   const runGuests = !anyFilter || !!onlyGuests;
   const runCities = !anyFilter || !!onlyCities;
+  const runPages = !anyFilter || !!onlyPages;
   const activeStories = runStories ? pickedStories : [];
   const activeGuests = runGuests ? pickedGuests : [];
   const activeCities = runCities ? pickedCities : [];
+  const activePages = runPages ? pickedPages : [];
   if (runStories && pickedStories.length === 0) {
     console.error("No stories matched --stories filter.");
     process.exit(1);
@@ -219,6 +257,10 @@ async function main(): Promise<void> {
   }
   if (runCities && pickedCities.length === 0) {
     console.error("No cities matched --cities filter.");
+    process.exit(1);
+  }
+  if (runPages && pickedPages.length === 0) {
+    console.error("No pages matched --pages filter.");
     process.exit(1);
   }
 
@@ -374,6 +416,34 @@ async function main(): Promise<void> {
     if (!onlyCrops && !onlyTemplates) {
       const og = path.join(ROOT, "public", cityOgImage(city.slug));
       if (!existsSync(og)) warnings.push(`${city.slug}: default city OG missing (${cityOgImage(city.slug)})`);
+    }
+  }
+
+  for (const page of activePages) {
+    for (const [name, def] of Object.entries(TEMPLATES) as Array<[SocialTemplate, TemplateDef]>) {
+      if (def.kind !== "page") continue;
+      if (onlyTemplates && !onlyTemplates.includes(name)) continue;
+      for (const crop of def.crops) {
+        if (onlyCrops && !onlyCrops.includes(crop)) continue;
+        const spec = CROPS[crop];
+        const svg = await renderSvg(def.element(page, crop), spec.w, spec.h, fonts);
+        const png = svgToPng(svg, spec.w);
+        const out = writeCardFiles(ROOT, path.join(OUT_DIR, crop), `${name}-${page.key}`, svg, png);
+        items.push({
+          kind: "page",
+          template: name,
+          crop,
+          slug: page.key,
+          ...out,
+          coverHash: "",
+          portraitHash: "",
+        });
+        console.log(`  ${out.file} (${(out.bytes / 1024).toFixed(0)} KB + ${(out.svgBytes / 1024).toFixed(0)} KB svg)`);
+      }
+    }
+    if (!onlyCrops && !onlyTemplates) {
+      const og = path.join(ROOT, "public", pageOgImage(page.key));
+      if (!existsSync(og)) warnings.push(`${page.key}: default page OG missing (${pageOgImage(page.key)})`);
     }
   }
 

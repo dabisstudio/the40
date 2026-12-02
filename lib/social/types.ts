@@ -89,6 +89,37 @@ export interface CarouselSlide {
  * Render-ready guest input for the G-1…G-4 collab kit. Guest numbering
  * follows the city (one guest per city): guestNumber "03" → "GUEST 03/40".
  */
+/**
+ * Normalized portrait input for OG System 2: one layout language fed by
+ * guest data (person pages) or city data (city pages).
+ */
+export interface PortraitData {
+  slug: string;
+  /** e.g. "GUEST 03/40" or "CITY 03 — SENEGAL". */
+  kicker: string;
+  name: string;
+  /** Role (guest) or country line (city). */
+  sub: string;
+  /** Answer (guest) or tagline (city). */
+  body: string;
+  /** Footer receipt, e.g. "DAKAR · 40 MIN". */
+  receipt: string;
+  /** Portrait or still as data URI, or "" for typographic fallback. */
+  image: string;
+  focal?: { x: number; y: number };
+  /** Render body as a pull-quote (guest answers). False for taglines. */
+  quote: boolean;
+}
+
+/** Render-ready editorial input for OG System 3 (page/index cards). */
+export interface PageData {
+  key: string;
+  kicker: string;
+  title: string;
+  standfirst: string;
+  receipt: string;
+}
+
 export interface GuestData {
   slug: string;
   guestNumber: string;

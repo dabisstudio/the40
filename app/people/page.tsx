@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageShareMeta } from "@/lib/social/paths";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -10,6 +11,7 @@ import { getCities, getPeople } from "@/lib/content";
 export const metadata: Metadata = {
   title: "People",
   description: "The forty people of THE 40 — one life, one city, one conversation at a time.",
+  ...pageShareMeta("people", "THE 40 — People"),
 };
 
 export default async function PeopleIndexPage() {

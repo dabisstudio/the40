@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageShareMeta } from "@/lib/social/paths";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   title: "Stories",
   description:
     "40 Cities. 40 People. 40 Stories. 40 Lessons. Explore every story from THE 40.",
+  ...pageShareMeta("stories", "THE 40 — Stories"),
 };
 
 export default async function StoriesIndexPage() {
